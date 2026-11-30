@@ -5,7 +5,13 @@ import net.cyperia.challenges.plugin.utils.misc.BlockUtils;
 import net.cyperia.commons.bukkit.utils.misc.Regions;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.Container;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Bisected;
+import org.bukkit.block.data.type.Bed;
+import org.bukkit.block.data.type.Stairs;
+import org.bukkit.block.data.type.TrapDoor;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -33,18 +39,46 @@ public class BlockSpreadChallenge extends Setting {
     Block mined = event.getBlock();
     Material type = mined.getType();
     if (NEVER_REPLACED.contains(type)) return;
+    // A single placed block of a bed, door or tall plant is only one half of it.
+    if (isTwoPart(mined.getBlockData())) return;
 
     for (Block neighbour : BlockUtils.getBlocksAroundBlock(mined)) {
-      Regions.at(plugin, neighbour.getLocation(), () -> spreadInto(neighbour, type));
+      Regions.at(plugin, neighbour.getLocation(), () -> spreadInto(neighbour, type, mined));
     }
   }
 
-  static void spreadInto(@NotNull Block target, @NotNull Material type) {
+  static void spreadInto(@NotNull Block target, @NotNull Material type, @NotNull Block mined) {
     if (!canReplace(target.getType(), type)) return;
     // Containers would lose their items without dropping them.
     if (target.getState(false) instanceof Container) return;
+    Block otherHalf = otherHalf(target);
     // Without physics, plants, torches and falling blocks stay where they spread to.
     target.setType(type, false);
+    if (otherHalf == null) return;
+    // Without physics the other half would float; when it touches the mined block it is spread into as well.
+    otherHalf.setType(touches(otherHalf, mined) ? type : Material.AIR, false);
+  }
+
+  static boolean isTwoPart(BlockData data) {
+    if (data instanceof Bed) return true;
+    // Stairs and trapdoors use the top/bottom half only for their placement.
+    return data instanceof Bisected && !(data instanceof Stairs) && !(data instanceof TrapDoor);
+  }
+
+  static Block otherHalf(@NotNull Block block) {
+    BlockData data = block.getBlockData();
+    if (!isTwoPart(data)) return null;
+    Block other;
+    if (data instanceof Bed bed) {
+      other = block.getRelative(bed.getPart() == Bed.Part.HEAD ? bed.getFacing().getOppositeFace() : bed.getFacing());
+    } else {
+      other = block.getRelative(((Bisected) data).getHalf() == Bisected.Half.TOP ? BlockFace.DOWN : BlockFace.UP);
+    }
+    return other.getType() == block.getType() ? other : null;
+  }
+
+  private static boolean touches(@NotNull Block a, @NotNull Block b) {
+    return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY()) + Math.abs(a.getZ() - b.getZ()) == 1;
   }
 
   static boolean canReplace(@NotNull Material target, @NotNull Material spreading) {
