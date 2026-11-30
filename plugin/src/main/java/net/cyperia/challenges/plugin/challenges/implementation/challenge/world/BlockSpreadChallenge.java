@@ -52,7 +52,8 @@ public class BlockSpreadChallenge extends Setting {
     // Containers would lose their items without dropping them.
     if (target.getState(false) instanceof Container) return;
     Block otherHalf = otherHalf(target);
-    // Without physics, plants, torches and falling blocks stay where they spread to.
+    // Physics off only skips updates from this change: the mined block's removal right after still updates
+    // every neighbour, so unsupported plants and torches drop and sand or gravel above the hole falls.
     target.setType(type, false);
     if (otherHalf == null) return;
     // Without physics the other half would float; when it touches the mined block it is spread into as well.
