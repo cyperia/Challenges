@@ -1586,6 +1586,13 @@
         "werden in *jedem Chunk* platziert / zerstört"
       ]
     },
+    "block-spread": {
+      "name": "*Abgebaute Blöcke Breiten Sich Aus*",
+      "desc": [
+        "Jeder *abgebaute* Block verwandelt alle",
+        "*angrenzenden Blöcke* in denselben Block"
+      ]
+    },
     "snake": {
       "name": "*Snake*",
       "desc": [

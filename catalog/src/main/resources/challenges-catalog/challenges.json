@@ -1007,6 +1007,14 @@
       "since": "2.1.1"
     },
     {
+      "id": "blockspread",
+      "key": "block-spread",
+      "category": "world",
+      "icon": "SCULK_CATALYST",
+      "class": "challenge.world.BlockSpreadChallenge",
+      "since": "3.1.2"
+    },
+    {
       "id": "allblocksdisappear",
       "key": "all-blocks-disappear",
       "category": "world",

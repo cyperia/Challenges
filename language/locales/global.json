@@ -735,6 +735,9 @@
     "repeat-in-chunk": {
       "*colorize*": "<dark_green>{0}</dark_green>"
     },
+    "block-spread": {
+      "*colorize*": "<dark_green>{0}</dark_green>"
+    },
     "snake": {
       "*colorize*": "<blue>{0}</blue>"
     },

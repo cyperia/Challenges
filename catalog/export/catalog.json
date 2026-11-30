@@ -20938,6 +20938,177 @@
       }
     },
     {
+      "id": "blockspread",
+      "category": "world",
+      "icon": {
+        "material": "SCULK_CATALYST"
+      },
+      "name": {
+        "en": "Mined Blocks Spread",
+        "de": "Abgebaute Blöcke Breiten Sich Aus"
+      },
+      "description": {
+        "en": [
+          "Every block you mine turns all touching blocks into the same block"
+        ],
+        "de": [
+          "Jeder abgebaute Block verwandelt alle angrenzenden Blöcke in denselben Block"
+        ]
+      },
+      "styled": {
+        "en": {
+          "name": [
+            {
+              "text": "Mined Blocks Spread",
+              "color": "#00AA00"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Every block you "
+              },
+              {
+                "text": "mine",
+                "color": "#00AA00"
+              },
+              {
+                "text": " turns all"
+              }
+            ],
+            [
+              {
+                "text": "touching blocks",
+                "color": "#00AA00"
+              },
+              {
+                "text": " into the same block"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Mined Blocks Spread",
+                "color": "#00AA00"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Every block you ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "mine",
+                "color": "#00AA00"
+              },
+              {
+                "text": " turns all",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "touching blocks",
+                "color": "#00AA00"
+              },
+              {
+                "text": " into the same block",
+                "color": "#AAAAAA"
+              }
+            ]
+          ]
+        },
+        "de": {
+          "name": [
+            {
+              "text": "Abgebaute Blöcke Breiten Sich Aus",
+              "color": "#00AA00"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Jeder "
+              },
+              {
+                "text": "abgebaute",
+                "color": "#00AA00"
+              },
+              {
+                "text": " Block verwandelt alle"
+              }
+            ],
+            [
+              {
+                "text": "angrenzenden Blöcke",
+                "color": "#00AA00"
+              },
+              {
+                "text": " in denselben Block"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Abgebaute Blöcke Breiten Sich Aus",
+                "color": "#00AA00"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Jeder ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "abgebaute",
+                "color": "#00AA00"
+              },
+              {
+                "text": " Block verwandelt alle",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "angrenzenden Blöcke",
+                "color": "#00AA00"
+              },
+              {
+                "text": " in denselben Block",
+                "color": "#AAAAAA"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
       "id": "allblocksdisappear",
       "category": "world",
       "icon": {

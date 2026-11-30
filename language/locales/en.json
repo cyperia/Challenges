@@ -1584,6 +1584,13 @@
         "will be placed / destroyed in *every chunk*"
       ]
     },
+    "block-spread": {
+      "name": "*Mined Blocks Spread*",
+      "desc": [
+        "Every block you *mine* turns all",
+        "*touching blocks* into the same block"
+      ]
+    },
     "snake": {
       "name": "*Snake*",
       "desc": [
