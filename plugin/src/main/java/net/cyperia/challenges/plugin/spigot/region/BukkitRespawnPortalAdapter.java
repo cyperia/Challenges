@@ -24,7 +24,7 @@ public final class BukkitRespawnPortalAdapter implements Listener {
   @EventHandler(priority = EventPriority.HIGHEST)
   public void onRespawn(@NotNull PlayerRespawnEvent event) {
     Location original = event.getRespawnLocation();
-    Location settled = RespawnPortalEvents.respawnLocation(event.getPlayer(), original);
+    Location settled = RespawnPortalEvents.respawnLocation(event, original);
     if (settled != original) event.setRespawnLocation(settled);
   }
 

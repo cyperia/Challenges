@@ -27,8 +27,8 @@ public class ChooseMultipleItemSubSettingBuilder extends GeneratorSubSettingsBui
   }
 
   @Override
-  public AbstractMenuGenerator getGenerator(Player player, IParentCustomGenerator parentGenerator, LocalizableMessage title) {
-    return new SubSettingChooseMultipleMenuGenerator(getKey(), parentGenerator, getSettings(), title);
+  public AbstractMenuGenerator getGenerator(Player player, IParentCustomGenerator parentGenerator, LocalizableMessage title, LocalizableMessage subtitle) {
+    return new SubSettingChooseMultipleMenuGenerator(getKey(), parentGenerator, getSettings(), title, subtitle);
   }
 
   @NotNull

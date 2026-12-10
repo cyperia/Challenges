@@ -45,7 +45,7 @@ public class EntityLootRandomizerChallenge extends RandomizerSetting {
     return pairingsOf(randomization);
   }
 
-  public List<EntityType> getLootableEntities() {
+  public static List<EntityType> getLootableEntities() {
     return new ListBuilder<>(EntityType.values())
       .removeIf(type -> !type.isSpawnable())
       .removeIf(type -> !type.isAlive())

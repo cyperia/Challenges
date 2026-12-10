@@ -19,6 +19,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityPortalEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerRespawnEvent.RespawnReason;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.AfterEach;
@@ -102,6 +103,18 @@ class BukkitRespawnPortalAdapterTest {
     assertEquals(1, fired.size());
     assertInstanceOf(PlayerRespawnLocationEvent.class, fired.getFirst());
     assertEquals(moved, event.getRespawnLocation());
+  }
+
+  @Test
+  void respawn_tellsWorldSpawnAndEndExitApart() {
+    Location at = new Location(overworld, 1, 64, 1);
+    adapter.onRespawn(new PlayerRespawnEvent(player, at, false, false, false, RespawnReason.DEATH));
+    adapter.onRespawn(new PlayerRespawnEvent(player, at, true, false, false, RespawnReason.DEATH));
+    adapter.onRespawn(new PlayerRespawnEvent(player, at, false, true, false, RespawnReason.DEATH));
+    adapter.onRespawn(new PlayerRespawnEvent(player, at, false, false, false, RespawnReason.END_PORTAL));
+
+    assertEquals(List.of(true, false, false, false), fired.stream().map(event -> ((PlayerRespawnLocationEvent) event).isWorldSpawn()).toList());
+    assertEquals(List.of(false, false, false, true), fired.stream().map(event -> ((PlayerRespawnLocationEvent) event).isEndExit()).toList());
   }
 
   @Test

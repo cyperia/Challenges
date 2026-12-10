@@ -7,7 +7,7 @@ import net.cyperia.challenges.plugin.content.i18n.Prefix;
 import net.cyperia.challenges.plugin.management.scheduler.task.ScheduledTask;
 import net.cyperia.challenges.plugin.management.scheduler.task.TimerTask;
 import net.cyperia.challenges.plugin.management.scheduler.timer.TimerStatus;
-import org.bukkit.Bukkit;
+import net.cyperia.commons.bukkit.utils.misc.Regions;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -53,7 +53,7 @@ public class NeverFullHeartsChallenge extends Setting {
     if (!(event.getEntity() instanceof Player player)) return;
     if (!shouldExecuteEffect(player)) return;
     // The new health is only set once the event has passed
-    Bukkit.getScheduler().runTask(plugin, () -> check(player));
+    Regions.nextTick(plugin, player, () -> check(player));
   }
 
   private void check(@NotNull Player player) {

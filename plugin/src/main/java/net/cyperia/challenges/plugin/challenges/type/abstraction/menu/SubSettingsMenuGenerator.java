@@ -49,8 +49,8 @@ public class SubSettingsMenuGenerator extends MultiPageMenuGenerator implements 
 
   @NotNull
   @Override
-  public LocalizableMessage getMenuName() {
-    return createSubMenuTitle(challenge.getMenu().getMenuName(), MessageKey.of("challenge." + challenge.getNameMessageKey() + ".menu"));
+  public LocalizableMessage getMenuSubtitle() {
+    return MessageKey.of("challenge." + challenge.getNameMessageKey() + ".menu");
   }
 
   @Override

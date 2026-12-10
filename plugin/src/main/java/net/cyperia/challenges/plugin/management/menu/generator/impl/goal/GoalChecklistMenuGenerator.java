@@ -2,15 +2,18 @@ package net.cyperia.challenges.plugin.management.menu.generator.impl.goal;
 
 import org.jetbrains.annotations.Nullable;
 import net.cyperia.challenges.plugin.ChallengeAPI;
-import net.cyperia.challenges.plugin.challenges.type.ChecklistGoal;
-import net.cyperia.challenges.plugin.challenges.type.ChecklistGoal.ChecklistCategory;
-import net.cyperia.challenges.plugin.challenges.type.ChecklistGoal.ChecklistEntry;
+import net.cyperia.challenges.plugin.Challenges;
+import net.cyperia.commons.bukkit.utils.misc.Regions;
+import net.cyperia.challenges.plugin.challenges.type.Checklist;
+import net.cyperia.challenges.plugin.challenges.type.Checklist.ChecklistCategory;
+import net.cyperia.challenges.plugin.challenges.type.Checklist.ChecklistEntry;
 import net.cyperia.challenges.plugin.challenges.type.helper.GoalLeaderboard;
 import net.cyperia.challenges.plugin.content.i18n.LocalizableMessage;
 import net.cyperia.challenges.plugin.content.i18n.MessageKey;
-import net.cyperia.challenges.plugin.management.menu.MenuType;
 import net.cyperia.challenges.plugin.management.menu.format.ItemFormatter;
 import net.cyperia.challenges.plugin.management.menu.generator.MultiPageSelectMenuGenerator;
+import net.cyperia.challenges.plugin.permission.ChallengesPermissions;
+import net.cyperia.challenges.plugin.content.i18n.Prefix;
 import net.cyperia.commons.bukkit.utils.animation.SoundSample;
 import net.cyperia.commons.bukkit.utils.menu.MenuClickInfo;
 import net.kyori.adventure.text.Component;
@@ -50,24 +53,25 @@ public class GoalChecklistMenuGenerator extends MultiPageSelectMenuGenerator<Che
   // Kept while the server runs, so /goal opens the way it was left
   private static final Map<UUID, GoalChecklistView> views = new ConcurrentHashMap<>();
 
-  private final ChecklistGoal goal;
+  private final Checklist goal;
   private final Player viewer;
   private final GoalChecklistView view;
   private final List<ChecklistCategory> categories;
   private final int size;
   private final int[] slots;
 
-  public GoalChecklistMenuGenerator(@NotNull ChecklistGoal goal, @NotNull Player viewer) {
+  public GoalChecklistMenuGenerator(@NotNull Checklist goal, @NotNull Player viewer) {
     this(goal, viewer, views.getOrDefault(viewer.getUniqueId(), GoalChecklistView.DEFAULT));
   }
 
-  private GoalChecklistMenuGenerator(@NotNull ChecklistGoal goal, @NotNull Player viewer, @NotNull GoalChecklistView view) {
+  private GoalChecklistMenuGenerator(@NotNull Checklist goal, @NotNull Player viewer, @NotNull GoalChecklistView view) {
     this(goal, viewer, view, goal.getChecklistCategories(viewer));
   }
 
-  private GoalChecklistMenuGenerator(@NotNull ChecklistGoal goal, @NotNull Player viewer, @NotNull GoalChecklistView view,
+  private GoalChecklistMenuGenerator(@NotNull Checklist goal, @NotNull Player viewer, @NotNull GoalChecklistView view,
                                      @NotNull List<ChecklistCategory> categories) {
-    super(view.apply(view.select(goal.getChecklist(viewer), categories), uuid -> Bukkit.getOfflinePlayer(uuid).getName())
+    super(view.apply(view.select(() -> categories.isEmpty() ? goal.getChecklist(viewer) : GoalChecklistView.allOf(categories), categories),
+        uuid -> Bukkit.getOfflinePlayer(uuid).getName())
       .toArray(ChecklistEntry[]::new));
     this.goal = goal;
     this.viewer = viewer;
@@ -78,6 +82,18 @@ public class GoalChecklistMenuGenerator extends MultiPageSelectMenuGenerator<Che
     this.slots = calcSlots(rows, COLUMNS, size);
   }
 
+  // a finder's name may need a lookup to be shown properly, so the menu opens once those are done
+  public static void open(@NotNull Checklist checklist, @NotNull Player player) {
+    GoalChecklistMenuGenerator menu = new GoalChecklistMenuGenerator(checklist, player);
+    Challenges.getInstance().getPlayerManager().getNameProvider().load(menu.getFinders())
+      .exceptionally(_ -> null)
+      .thenRun(() -> Regions.nextTick(Challenges.getInstance(), player, () -> {
+        if (!player.isOnline()) return;
+        SoundSample.PLOP.play(player);
+        menu.openMenu(player, 0);
+      }));
+  }
+
   @NotNull
   public Set<UUID> getFinders() {
     return Arrays.stream(elements).flatMap(entry -> entry.finders().stream()).collect(Collectors.toSet());
@@ -86,21 +102,47 @@ public class GoalChecklistMenuGenerator extends MultiPageSelectMenuGenerator<Che
   @NotNull
   @Override
   public LocalizableMessage getMenuName() {
-    return createSubMenuTitle(MenuType.GOAL.getMenuName(), goal.getName());
+    return goal.getChecklistTitle();
   }
 
+  @NotNull
+  @Override
+  public LocalizableMessage getMenuSubtitle() {
+    return goal.getName();
+  }
+
+  // Shift right click, so a stray click while browsing never changes the round
   @Override
   public void handleElementClick(@NotNull ChecklistEntry element, @NotNull MenuClickInfo info) {
+    Player player = info.getPlayer();
+    if (info.getType() != MenuClickType.RIGHT_SHIFT || !canEdit(element, player)) return;
+    if (!goal.setDone(Objects.requireNonNull(element.id()), !element.done())) {
+      SoundSample.BASS_OFF.play(player);
+      return;
+    }
+    MessageKey.of(element.done() ? "menu.goal.edit.undone" : "menu.goal.edit.done")
+      .broadcast(Prefix.CHALLENGES, element.name(), player);
+    SoundSample.PLING.play(player);
+    int page = Arrays.asList(elements).indexOf(element) / getMaxEntriesPerPage();
+    new GoalChecklistMenuGenerator(goal, player, view).openMenu(player, Math.max(0, page));
+  }
+
+  private boolean canEdit(@NotNull ChecklistEntry element, @NotNull Player player) {
+    return element.id() != null && goal.isEditable() && player.hasPermission(ChallengesPermissions.COMMAND_GOAL_EDIT);
   }
 
   @NotNull
   @Override
   public ItemStack createDisplayItem(@NotNull ChecklistEntry element, @NotNull Locale locale) {
-    return new ItemFormatter(element.icon())
+    ItemFormatter item = new ItemFormatter(element.icon())
       .name(MessageKey.of("menu.goal.entry").withArgs(element.name()))
       .suffix(MessageKey.of(element.done() ? "suffix.selected" : "suffix.unselected"))
-      .description(describe(element))
-      .build(locale);
+      .description(describe(element));
+    if (!element.details().isEmpty()) item.states(element.details());
+    if (canEdit(element, viewer)) {
+      item.tooltip(MenuClickType.RIGHT_SHIFT, MessageKey.of(element.done() ? "menu.goal.edit.undo" : "menu.goal.edit.tick"));
+    }
+    return item.build(locale);
   }
 
   @Nullable

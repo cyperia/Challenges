@@ -17,6 +17,7 @@ import net.cyperia.commons.bukkit.utils.menu.MenuClickInfo;
 import net.cyperia.commons.bukkit.utils.menu.MenuClickType;
 import net.cyperia.commons.bukkit.utils.menu.MenuPosition;
 import net.cyperia.commons.bukkit.utils.misc.Regions;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -69,9 +70,14 @@ public abstract class AbstractMenuGenerator implements IMenuGenerator {
     return menuType.getMenuName();
   }
 
+  @Nullable
+  public LocalizableMessage getMenuSubtitle() {
+    return null;
+  }
+
   @NotNull
-  protected LocalizableMessage createSubMenuTitle(@NotNull Object menuNameArg, @NotNull Object subMenuNameArg) {
-    return MessageKey.of("menu.title-name-format-sub").withArgs(menuNameArg, subMenuNameArg);
+  protected Component createTitle(@NotNull Player viewer, int page) {
+    return Challenges.getInstance().getMenuManager().renderTitle(localeOf(viewer), getMenuName(), getMenuSubtitle(), getInventorySize() / 9, page, getPageCount(viewer));
   }
 
   @Override
@@ -106,32 +112,44 @@ public abstract class AbstractMenuGenerator implements IMenuGenerator {
   @Override
   public void updatePages() {
     for (Player viewer : retrieveViewers()) {
-      int page = openPageOf(viewer);
-      int pageCount = getPageCount(viewer);
-      if (page < pageCount) {
-        renderOpenPage(viewer, page);
-      } else {
-        openMenu(viewer, pageCount - 1);
-      }
+      onViewerThread(viewer, () -> {
+        int page = openPageOf(viewer);
+        int pageCount = getPageCount(viewer);
+        if (page < pageCount) {
+          renderOpenPage(viewer, page);
+        } else {
+          openMenu(viewer, pageCount - 1);
+        }
+      });
     }
   }
 
   @Override
   public void updatePage(int page) {
     for (Player viewer : retrieveViewers()) {
-      if (openPageOf(viewer) == page) {
-        renderOpenPage(viewer, page);
-      }
+      onViewerThread(viewer, () -> {
+        if (openPageOf(viewer) == page) {
+          renderOpenPage(viewer, page);
+        }
+      });
     }
   }
 
   protected void updatePage(int page, @NotNull BiConsumer<Inventory, Locale> updateAction) {
     for (Player viewer : retrieveViewers()) {
-      Inventory inventory = openMenuInventory(viewer);
-      if (inventory != null && openPageOf(viewer) == page) {
-        updateAction.accept(inventory, localeOf(viewer));
-      }
+      onViewerThread(viewer, () -> {
+        Inventory inventory = openMenuInventory(viewer);
+        if (inventory != null && openPageOf(viewer) == page) {
+          updateAction.accept(inventory, localeOf(viewer));
+        }
+      });
     }
+  }
+
+  // A render clears the page before it redraws it. Off the viewer's region thread the client can be
+  // sent the cleared state in between, which shows as items blinking out on every periodic refresh.
+  private static void onViewerThread(@NotNull Player viewer, @NotNull Runnable render) {
+    Regions.entity(Challenges.getInstance(), viewer, render);
   }
 
   private void renderOpenPage(@NotNull Player viewer, int page) {

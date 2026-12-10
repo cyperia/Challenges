@@ -15,8 +15,9 @@ public class SubSettingValueMenuGenerator extends CustomChooseValueMenuGenerator
   private final IParentCustomGenerator parent;
 
   public SubSettingValueMenuGenerator(@NotNull IParentCustomGenerator parent,
-                                      @NotNull Map<ValueSetting, String> settings, @NotNull LocalizableMessage title) {
-    super(title, settings);
+                                      @NotNull Map<ValueSetting, String> settings,
+                                      @NotNull LocalizableMessage title, @NotNull LocalizableMessage subtitle) {
+    super(title, subtitle, settings);
     this.parent = parent;
   }
 

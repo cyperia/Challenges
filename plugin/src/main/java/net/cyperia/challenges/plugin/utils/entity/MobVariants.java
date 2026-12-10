@@ -49,6 +49,8 @@ import static net.cyperia.challenges.plugin.utils.entity.MobTrait.*;
 final class MobVariants {
 
   private static final List<String> BIOMES = List.of("plains", "desert", "jungle", "savanna", "snow", "swamp", "taiga");
+  // Java has no villages there, so such a villager is only ever bred; zombie villagers spawn in every biome
+  private static final Set<String> NO_VILLAGES = Set.of("jungle", "swamp");
   private static final List<String> PROFESSIONS = List.of("none", "armorer", "butcher", "cartographer", "cleric", "farmer",
     "fisherman", "fletcher", "leatherworker", "librarian", "mason", "nitwit", "shepherd", "toolsmith", "weaponsmith");
   private static final List<String> CLIMATES = List.of("temperate", "warm", "cold");
@@ -90,12 +92,24 @@ final class MobVariants {
     }
   }
 
-  // Types whose variants cover every mob of the type, so the type on its own would be found twice
+  // Sheep spawn in these colours, every other one is dyed or bred
+  private static final Set<DyeColor> NATURAL_WOOL = EnumSet.of(DyeColor.WHITE, DyeColor.LIGHT_GRAY, DyeColor.GRAY, DyeColor.BLACK,
+    DyeColor.BROWN, DyeColor.PINK);
+  // Babies only ever bred or hatched: vanilla spawns a baby only as the second or later mob of a spawn group, and these
+  // never spawn at all, spawn alone (cat spawner, camels in villages, nautiluses) or in groups without babies (wolf packs,
+  // trader llamas, hives). Villages place baby villagers from their structure files.
+  private static final Set<EntityType> NO_WILD_BABIES = EnumSet.of(EntityType.MULE, EntityType.SNIFFER, EntityType.HAPPY_GHAST,
+    EntityType.BEE, EntityType.WOLF, EntityType.CAT, EntityType.CAMEL, EntityType.TRADER_LLAMA, EntityType.NAUTILUS);
+
+  // Types whose variants cover every mob of the type, so the type on its own would be found twice. Handedness covers
+  // every zombie and skeleton.
   private static final Set<EntityType> COVERED = EnumSet.of(EntityType.SALMON, EntityType.SLIME, EntityType.MAGMA_CUBE,
     EntityType.SULFUR_CUBE, EntityType.COW, EntityType.PIG, EntityType.CHICKEN, EntityType.SHEEP, EntityType.MOOSHROOM,
     EntityType.WOLF, EntityType.CAT, EntityType.HORSE, EntityType.LLAMA, EntityType.TRADER_LLAMA, EntityType.PARROT,
     EntityType.RABBIT, EntityType.FOX, EntityType.PANDA, EntityType.AXOLOTL, EntityType.FROG, EntityType.COPPER_GOLEM,
-    EntityType.VILLAGER, EntityType.ZOMBIE_VILLAGER, EntityType.TROPICAL_FISH, EntityType.ZOMBIE_NAUTILUS);
+    EntityType.VILLAGER, EntityType.ZOMBIE_VILLAGER, EntityType.TROPICAL_FISH, EntityType.ZOMBIE_NAUTILUS,
+    EntityType.ZOMBIE, EntityType.HUSK, EntityType.DROWNED, EntityType.SKELETON, EntityType.STRAY, EntityType.WITHER_SKELETON,
+    EntityType.BOGGED, EntityType.PARCHED);
 
   private static Map<EntityType, List<KillableMob>> variants;
 
@@ -119,12 +133,12 @@ final class MobVariants {
     // Villagers
     for (String profession : PROFESSIONS) {
       for (String biome : BIOMES) {
-        add(mobs, EntityType.VILLAGER, ADULT, profession(profession), biome(biome));
+        add(mobs, EntityType.VILLAGER, ADULT, profession(profession), villagerBiome(biome));
         add(mobs, EntityType.ZOMBIE_VILLAGER, ADULT, profession(profession), biome(biome));
       }
     }
     for (String biome : BIOMES) {
-      add(mobs, EntityType.VILLAGER, BABY, biome(biome));
+      add(mobs, EntityType.VILLAGER, BABY, villagerBiome(biome));
       add(mobs, EntityType.ZOMBIE_VILLAGER, BABY, biome(biome));
     }
     add(mobs, EntityType.ZOMBIE_VILLAGER, riding(EntityType.CHICKEN));
@@ -194,17 +208,19 @@ final class MobVariants {
       String key = color.name().toLowerCase(Locale.ROOT);
       MobTrait wool = property("color", key, () -> Component.translatable("color.minecraft." + key),
         entity -> entity instanceof Sheep sheep && sheep.getColor() == color);
-      withBaby(mobs, EntityType.SHEEP, wool);
+      withBaby(mobs, EntityType.SHEEP, NATURAL_WOOL.contains(color) ? wool : wool.byHandOnly());
     }
     for (String climate : CLIMATES) {
       withBaby(mobs, EntityType.COW, property("climate", climate, entity -> entity.getType() == EntityType.COW && climate.equals(keyOf(cowVariant(entity)))));
       withBaby(mobs, EntityType.PIG, property("climate", Pig.class, Pig::getVariant, climate));
       withBaby(mobs, EntityType.CHICKEN, property("climate", Chicken.class, Chicken::getVariant, climate));
-      add(mobs, EntityType.FROG, property("climate", Frog.class, Frog::getVariant, climate));
+      // Frogs spawn in swamps and mangrove swamps, a cold one only grows from a tadpole
+      MobTrait frog = property("climate", Frog.class, Frog::getVariant, climate);
+      add(mobs, EntityType.FROG, climate.equals("cold") ? frog.byHandOnly() : frog);
     }
-    for (String variant : List.of("red", "brown")) {
-      withBaby(mobs, EntityType.MOOSHROOM, property("mooshroom", MushroomCow.class, MushroomCow::getVariant, variant));
-    }
+    withBaby(mobs, EntityType.MOOSHROOM, property("mooshroom", MushroomCow.class, MushroomCow::getVariant, "red"));
+    // Only from lightning or breeding
+    withBaby(mobs, EntityType.MOOSHROOM, property("mooshroom", MushroomCow.class, MushroomCow::getVariant, "brown").byHandOnly());
 
     // Pets and horses
     for (String variant : List.of("ashen", "black", "chestnut", "pale", "rusty", "snowy", "spotted", "striped", "woods")) {
@@ -244,7 +260,8 @@ final class MobVariants {
       withBaby(mobs, EntityType.PANDA, property("panda", Panda.class, Panda::getCombinedGene, keyOf(gene)));
     }
     for (Axolotl.Variant variant : Axolotl.Variant.values()) {
-      withBaby(mobs, EntityType.AXOLOTL, property("axolotl", Axolotl.class, Axolotl::getVariant, keyOf(variant)));
+      MobTrait axolotl = property("axolotl", Axolotl.class, Axolotl::getVariant, keyOf(variant));
+      withBaby(mobs, EntityType.AXOLOTL, variant == Axolotl.Variant.BLUE ? axolotl.byHandOnly() : axolotl);
     }
     for (MobTrait[] state : List.of(new MobTrait[]{}, new MobTrait[]{NECTAR}, new MobTrait[]{ANGRY}, new MobTrait[]{ANGRY, NECTAR})) {
       if (state.length > 0) add(mobs, EntityType.BEE, concat(ADULT, state));
@@ -298,7 +315,8 @@ final class MobVariants {
   }
 
   private static void add(@NotNull Map<EntityType, List<KillableMob>> mobs, @NotNull EntityType type, @NotNull MobTrait... traits) {
-    mobs.computeIfAbsent(type, _ -> new ArrayList<>()).add(new KillableMob(type, List.of(traits)));
+    List<MobTrait> list = Stream.of(traits).map(trait -> trait == BABY && NO_WILD_BABIES.contains(type) ? BABY.byHandOnly() : trait).toList();
+    mobs.computeIfAbsent(type, _ -> new ArrayList<>()).add(new KillableMob(type, list));
   }
 
   // The grown mob and its baby, each with the traits
@@ -315,6 +333,11 @@ final class MobVariants {
   @NotNull
   private static MobTrait biome(@NotNull String biome) {
     return property("biome", biome, entity -> biome.equals(keyOf(villagerType(entity))));
+  }
+
+  @NotNull
+  private static MobTrait villagerBiome(@NotNull String biome) {
+    return NO_VILLAGES.contains(biome) ? biome(biome).byHandOnly() : biome(biome);
   }
 
   @NotNull

@@ -3,6 +3,7 @@ package net.cyperia.commons.bukkit.utils.menu;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
+import net.cyperia.commons.bukkit.utils.item.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -41,7 +42,7 @@ public class MenuClickInfo {
   @NotNull
   public Material getClickedMaterial() {
     ItemStack item = getClickedItem();
-    return item == null ? Material.AIR : item.getType();
+    return item == null ? Material.AIR : ItemBuilder.getDisplayedType(item);
   }
 
   @NotNull

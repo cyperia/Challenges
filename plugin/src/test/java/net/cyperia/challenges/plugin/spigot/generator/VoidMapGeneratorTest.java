@@ -23,13 +23,14 @@ class VoidMapGeneratorTest {
   private final VoidMapGenerator generator = new VoidMapGenerator(true);
 
   @Test
-  void spawnStandsOnTheOnlyBlock() {
+  void spawnStandsInTheMiddleOfThePlatform() {
     ChunkData origin = mock(ChunkData.class);
     generator.generateSurface(mock(WorldInfo.class), new Random(), 0, 0, origin);
-    verify(origin).setBlock(0, 59, 0, Material.BEDROCK);
+    verify(origin).setRegion(0, 59, 1, 3, 60, 2, Material.BEDROCK);
+    verify(origin).setRegion(1, 59, 0, 2, 60, 3, Material.BEDROCK);
 
     World world = mock(World.class);
-    assertEquals(new Location(world, 0.5, 60, 0.5), generator.getFixedSpawnLocation(world, new Random()));
+    assertEquals(new Location(world, 1.5, 60, 1.5), generator.getFixedSpawnLocation(world, new Random()));
   }
 
   @Test
@@ -37,6 +38,7 @@ class VoidMapGeneratorTest {
     ChunkData chunk = mock(ChunkData.class);
     generator.generateSurface(mock(WorldInfo.class), new Random(), 1, 0, chunk);
     verify(chunk, never()).setBlock(anyInt(), anyInt(), anyInt(), any(Material.class));
+    verify(chunk, never()).setRegion(anyInt(), anyInt(), anyInt(), anyInt(), anyInt(), anyInt(), any(Material.class));
   }
 
   @Test

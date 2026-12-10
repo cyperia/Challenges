@@ -312,7 +312,13 @@ public abstract class BukkitModule extends JavaPlugin {
   }
 
   public void runAsync(@NotNull Runnable task) {
-    getExecutor().submit(task);
+    getExecutor().execute(() -> {
+      try {
+        task.run();
+      } catch (RuntimeException ex) {
+        getILogger().error("Async task failed", ex);
+      }
+    });
   }
 
   public final void checkLoaded() {

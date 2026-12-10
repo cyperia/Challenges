@@ -93,7 +93,7 @@ public final class ChallengeManager {
     return getPlayerDocument(player, "custom_challenges");
   }
 
-  private void savePlayerDocument(@NotNull UUID player, @NotNull String field, @NotNull Document document) throws DatabaseException {
+  public void savePlayerDocument(@NotNull UUID player, @NotNull String field, @NotNull Document document) throws DatabaseException {
     Challenges.getInstance().getDatabaseManager().getDatabase()
       .insertOrUpdate("challenges")
       .where("uuid", player)
@@ -102,7 +102,7 @@ public final class ChallengeManager {
   }
 
   @NotNull
-  private Document getPlayerDocument(@NotNull UUID player, @NotNull String field) throws DatabaseException {
+  public Document getPlayerDocument(@NotNull UUID player, @NotNull String field) throws DatabaseException {
     return Challenges.getInstance().getDatabaseManager().getDatabase()
       .query("challenges")
       .select(field)

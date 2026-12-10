@@ -17,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -132,9 +133,13 @@ public final class GoalLeaderboard {
                                                                 @Nullable Function<Player, List<LocalizableMessage>> additionalLines,
                                                                 boolean showPlacement) {
     return (board, viewer) -> {
-      Map<OfflinePlayer, Integer> values = points.get();
-      loadOfflineNames(values.keySet());
-      Ranking<OfflinePlayer> ranking = rank(values, Integer::intValue);
+      // The same for every viewer, so one update ranks once instead of once per player
+      Ranking<OfflinePlayer> ranking = board.shared(points, () -> {
+        Map<OfflinePlayer, Integer> values = points.get();
+        loadOfflineNames(values.keySet());
+        return rank(values, Integer::intValue);
+      });
+      int own = ranking.indexOfPlayer(viewer.getUniqueId());
 
       board.addEmptyLine();
       if (showPlacement) {
@@ -144,7 +149,7 @@ public final class GoalLeaderboard {
 
       MessageKey entryKey = MessageKey.of(entryDetail == null
         ? "scoreboard.leaderboard.entry" : "scoreboard.leaderboard.entry-detail");
-      for (int i : sidebarRows(ranking.size(), ranking.indexOf(player -> player.getUniqueId().equals(viewer.getUniqueId())), TOP_PLACES, AROUND)) {
+      for (int i : sidebarRows(ranking.size(), own, TOP_PLACES, AROUND)) {
         if (i == SKIPPED) {
           board.addLine(MessageKey.of("scoreboard.leaderboard.skipped"));
           continue;
@@ -255,6 +260,7 @@ public final class GoalLeaderboard {
     private final Object[] keys;
     private final int[] scores;
     private final int[] places;
+    private volatile Map<UUID, Integer> byPlayer;
 
     private Ranking(@NotNull Object[] keys, @NotNull int[] scores, @NotNull int[] places) {
       this.keys = keys;
@@ -278,6 +284,20 @@ public final class GoalLeaderboard {
 
     public int placeAt(int index) {
       return places[index];
+    }
+
+    // -1 if no player key has this id; the first call indexes every key
+    public int indexOfPlayer(@NotNull UUID player) {
+      Map<UUID, Integer> index = byPlayer;
+      if (index == null) {
+        index = new HashMap<>();
+        for (int i = keys.length - 1; i >= 0; i--) {
+          if (keys[i] instanceof OfflinePlayer key) index.put(key.getUniqueId(), i);
+          else if (keys[i] instanceof UUID key) index.put(key, i);
+        }
+        byPlayer = index;
+      }
+      return index.getOrDefault(player, -1);
     }
 
     // -1 if no key matches

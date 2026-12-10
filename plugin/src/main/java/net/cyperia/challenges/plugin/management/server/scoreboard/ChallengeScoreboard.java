@@ -22,55 +22,81 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.LinkedList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
 import java.util.function.BiConsumer;
 
 public final class ChallengeScoreboard {
 
   public static final int MAX_LINES = 15;
+  // Finds can ask for an update every tick; a sidebar that changes twice a second still reads as live
+  static final long MIN_INTERVAL_MILLIS = 500;
 
-  private final Map<Player, Objective> objectives = new ConcurrentHashMap<>();
+  // Owned by the global region, applyHide only removes from it
+  private final Map<UUID, Shown> shown = new ConcurrentHashMap<>();
+  private final AtomicBoolean updateQueued = new AtomicBoolean();
+  private volatile long lastPass;
   private BiConsumer<ScoreboardInstance, Player> content = (_, _) -> {
   };
+
+  // What a player's objective shows, so the next pass only sends what changed
+  private record Shown(@NotNull Objective objective, @NotNull Component title, @NotNull List<Component> lines) {
+  }
 
   public void setContent(@NotNull BiConsumer<ScoreboardInstance, Player> content) {
     this.content = content;
   }
 
   public void applyHide(@NotNull Player player) {
-    Objective objective = objectives.remove(player);
-    if (objective == null) return;
-    Regions.global(Challenges.getInstance(), () -> unregister(objective));
+    Shown previous = shown.remove(player.getUniqueId());
+    if (previous == null) return;
+    Regions.global(Challenges.getInstance(), () -> unregister(previous.objective()));
   }
 
+  // Updates asked for before the queued one runs are folded into it, it reads the state of when it runs.
+  // The content of every player is built in one pass, which lets them share what does not depend on the viewer.
   public void update() {
-    for (Player player : new LinkedList<>(Challenges.getInstance().getPlayerManager().getAudience())) {
-      update(player);
+    if (!updateQueued.compareAndSet(false, true)) return;
+    Challenges plugin = Challenges.getInstance();
+    Runnable pass = () -> {
+      updateQueued.set(false);
+      lastPass = System.currentTimeMillis();
+      Map<Object, Object> shared = new HashMap<>();
+      for (Player player : List.copyOf(plugin.getPlayerManager().getAudience())) {
+        updateOnGlobal(player, shared);
+      }
+    };
+    long delay = delayTicks(lastPass, System.currentTimeMillis());
+    if (delay == 0 || !plugin.isEnabled()) {
+      Regions.global(plugin, pass);
+    } else {
+      Regions.later(plugin, pass, delay);
     }
+  }
+
+  // Ticks until a pass may run again, 0 for at once
+  static long delayTicks(long lastPass, long now) {
+    long wait = lastPass + MIN_INTERVAL_MILLIS - now;
+    return wait <= 0 ? 0 : Math.ceilDiv(wait, 50);
   }
 
   // Runs on the global region, so two updates of one player never overlap: the objective name is
   // constant and sending it twice at once crashes the client ("An objective with the name 'xxx' already exists!")
   public void update(@NotNull Player player) {
-    Regions.global(Challenges.getInstance(), () -> updateOnGlobal(player));
+    Regions.global(Challenges.getInstance(), () -> updateOnGlobal(player, new HashMap<>()));
   }
 
-  private void updateOnGlobal(@NotNull Player player) {
-    if (!isShown()) {
-      Logger.warn("Tried to update scoreboard which is not shown");
-      return;
-    }
+  private void updateOnGlobal(@NotNull Player player, @NotNull Map<Object, Object> shared) {
+    if (!isShown()) return;
 
     try {
-      if (objectives.containsKey(player)) {
-        unregister(objectives.remove(player));
-      }
-
-      ScoreboardInstance instance = new ScoreboardInstance();
+      ScoreboardInstance instance = new ScoreboardInstance(shared);
       content.accept(instance, player);
 
       LanguageProvider languageProvider = Challenges.getInstance().getTranslationManager().getLanguageProvider();
@@ -78,15 +104,15 @@ public final class ChallengeScoreboard {
 
       ArrayList<Component> lines = instance.getLines(locale);
       if (lines.isEmpty()) {
+        Shown previous = shown.remove(player.getUniqueId());
+        if (previous != null) unregister(previous.objective());
         return;
       }
-      Component title = instance.getTitle().asComponent(locale);
-      // Empty unless a server sets it, e.g. to its address
-      Component footer = MessageKey.of("scoreboard.footer").asComponent(locale);
-      if (!isBlank(footer) && lines.size() + 2 <= MAX_LINES) {
-        if (!isBlank(lines.getLast())) lines.add(Component.empty());
-        lines.add(centered(footer, title, lines));
-      }
+      // Empty unless a server's resource pack hangs a footer from the title; {0} is the line count
+      Component titleFooter = MessageKey.of("scoreboard.title-footer").asComponent(locale, lines.size());
+      Component title = isBlank(titleFooter)
+        ? instance.getTitle().asComponent(locale)
+        : instance.getTitle().asComponent(locale).append(titleFooter);
 
       PlayerScoreboards.use(player, scoreboard -> show(scoreboard, player, title, lines));
 
@@ -96,39 +122,58 @@ public final class ChallengeScoreboard {
   }
 
   private void show(@NotNull Scoreboard scoreboard, @NotNull Player player, @NotNull Component title, @NotNull List<Component> lines) {
-    String name = String.valueOf(player.getUniqueId().hashCode());
-    // Unregister any old objective existing
-    Objective oldObjective = scoreboard.getObjective(name);
-    if (oldObjective != null) {
-      unregister(oldObjective);
+    UUID id = player.getUniqueId();
+    String name = String.valueOf(id.hashCode());
+    Shown previous = shown.get(id);
+    Objective objective = scoreboard.getObjective(name);
+
+    // Another board was put on the player since, or something else took the objective's name
+    if (previous == null || objective == null || !objective.equals(previous.objective())) {
+      if (previous != null) unregister(previous.objective());
+      if (objective != null) unregister(objective);
+      objective = registerDummyObjective(scoreboard, name, title);
+      for (int i = 0; i < lines.size(); i++) {
+        addLine(objective, i, lines.get(i));
+      }
+      objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+      shown.put(id, new Shown(objective, title, List.copyOf(lines)));
+      return;
     }
 
-    Objective objective = registerDummyObjective(scoreboard, name, title);
-    for (int i = 0; i < lines.size(); i++) {
-      Component line = lines.get(i);
-      Score entry = objective.getScore(String.valueOf(i));
-      entry.customName(line);
-      entry.setScore(MAX_LINES - i);
-      entry.numberFormat(NumberFormat.blank());
+    if (!title.equals(previous.title())) objective.displayName(title);
+    List<Component> before = previous.lines();
+    for (int i : changedLines(before, lines)) {
+      if (i >= before.size()) {
+        addLine(objective, i, lines.get(i));
+      } else {
+        objective.getScore(String.valueOf(i)).customName(lines.get(i));
+      }
     }
+    for (int i = lines.size(); i < before.size(); i++) {
+      objective.getScore(String.valueOf(i)).resetScore();
+    }
+    shown.put(id, new Shown(objective, title, List.copyOf(lines)));
+  }
 
-    objective.setDisplaySlot(DisplaySlot.SIDEBAR);
-    objectives.put(player, objective);
+  // The indexes of the new lines that differ from the old ones, lines the old board did not have included
+  @NotNull
+  static List<Integer> changedLines(@NotNull List<Component> before, @NotNull List<Component> after) {
+    List<Integer> changed = new ArrayList<>();
+    for (int i = 0; i < after.size(); i++) {
+      if (i >= before.size() || !after.get(i).equals(before.get(i))) changed.add(i);
+    }
+    return changed;
+  }
+
+  private static void addLine(@NotNull Objective objective, int index, @NotNull Component line) {
+    Score entry = objective.getScore(String.valueOf(index));
+    entry.customName(line);
+    entry.setScore(MAX_LINES - index);
+    entry.numberFormat(NumberFormat.blank());
   }
 
   private static boolean isBlank(@NotNull Component line) {
     return PlainTextComponentSerializer.plainText().serialize(line).isBlank();
-  }
-
-  // Pads the line with spaces to the middle of the widest line, the sidebar's width
-  @NotNull
-  static Component centered(@NotNull Component line, @NotNull Component title, @NotNull List<Component> lines) {
-    int widest = MinecraftFont.widthOf(title);
-    for (Component other : lines) {
-      widest = Math.max(widest, MinecraftFont.widthOf(other));
-    }
-    int spaces = (widest - MinecraftFont.widthOf(line)) / 2 / MinecraftFont.SPACE_WIDTH;
-    return spaces <= 0 ? line : Component.text(" ".repeat(spaces)).append(line);
   }
 
   public void show() {
@@ -148,8 +193,8 @@ public final class ChallengeScoreboard {
     try {
       if (objective == null) return;
       objective.unregister();
-    } catch (Exception ex) {
-      Logger.error("Unable to unregister objective " + objective.getName());
+    } catch (IllegalStateException ex) {
+      // already gone with the board it was on
     }
   }
 
@@ -165,8 +210,17 @@ public final class ChallengeScoreboard {
     @Getter
     private LocalizableMessage title = MessageKey.of("scoreboard.title");
     private int linesIndex = 0;
+    private final Map<Object, Object> shared;
 
-    private ScoreboardInstance() {
+    ScoreboardInstance(@NotNull Map<Object, Object> shared) {
+      this.shared = shared;
+    }
+
+    /** Computed by the first board of an update and handed to the other boards of it, keyed by e.g. its supplier. */
+    @NotNull
+    @SuppressWarnings("unchecked")
+    public <T> T shared(@NotNull Object key, @NotNull Supplier<T> compute) {
+      return (T) shared.computeIfAbsent(key, _ -> compute.get());
     }
 
     @NotNull
@@ -207,11 +261,12 @@ public final class ChallengeScoreboard {
       for (Object line : lines) {
         if (line == null) continue;
 
-        if (line instanceof LocalizableMessage message) {
-          list.add(message.asComponent(locale));
-        } else {
-          list.add(ComponentArguments.convertToComponent(line));
-        }
+        Component component = line instanceof LocalizableMessage message
+          ? message.asComponent(locale)
+          : ComponentArguments.convertToComponent(line);
+        // the title plate leaves room above the first line, so a board never opens with a blank one
+        if (list.isEmpty() && isBlank(component)) continue;
+        list.add(component);
       }
       return list;
     }

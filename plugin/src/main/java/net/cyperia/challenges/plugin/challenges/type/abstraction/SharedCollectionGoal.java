@@ -8,8 +8,11 @@ import net.cyperia.challenges.plugin.content.i18n.MessageKey;
 import net.cyperia.challenges.plugin.content.i18n.MessageKeySpace;
 import net.cyperia.challenges.plugin.content.i18n.Prefix;
 import net.cyperia.challenges.plugin.management.server.scoreboard.ChallengeBossBar.BossBarInstance;
+import net.cyperia.challenges.plugin.spigot.events.CollectionFindEvent.Type;
+import net.cyperia.challenges.plugin.spigot.events.CollectionFindEvent;
 import net.cyperia.commons.bukkit.utils.animation.SoundSample;
 import net.kyori.adventure.bossbar.BossBar;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.OfflinePlayer;
@@ -66,18 +69,16 @@ public abstract class SharedCollectionGoal extends MenuGoal {
     });
   }
 
-  protected enum FindType {
-    ITEM, MOB, ADVANCEMENT
-  }
-
   // A mob is the only find without a finder: a boss dying to an explosion nobody caused
-  protected final void announceFind(@NotNull FindType type, @NotNull Object target, @Nullable Player finder) {
+  protected final void announceFind(@NotNull Type type, @NotNull String id, @NotNull Object target, @NotNull ItemStack icon,
+                                    @Nullable Player finder) {
     String key = "challenge.generic.found." + type.name().toLowerCase(Locale.ROOT);
     if (finder == null) {
       MessageKey.of(key + "-without-finder").broadcast(Prefix.CHALLENGES, target);
     } else {
       MessageKey.of(key).broadcast(Prefix.CHALLENGES, target, finder);
     }
+    Bukkit.getPluginManager().callEvent(new CollectionFindEvent(type, id, target, icon, finder));
   }
 
   // Marks the current target of the random order as done without a finder, null when everything is done
@@ -100,6 +101,13 @@ public abstract class SharedCollectionGoal extends MenuGoal {
     SoundSample.PLING.broadcast();
     bossbar.update();
   }
+
+  public boolean isEditable() {
+    return true;
+  }
+
+  // Implements Checklist#setDone for every collection goal: a tick off has no finder, an undo also drops what the find inherited
+  public abstract boolean setDone(@NotNull String id, boolean done);
 
   // One entry per find, finds without a player left out
   @NotNull

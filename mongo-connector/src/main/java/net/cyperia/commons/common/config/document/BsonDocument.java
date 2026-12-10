@@ -151,7 +151,7 @@ public class BsonDocument extends AbstractDocument {
   @NotNull
   @Override
   public List<String> getStringList(@NotNull String path) {
-    return bsonDocument.getList(path, String.class);
+    return bsonDocument.getList(path, String.class, new ArrayList<>());
   }
 
   @Nullable

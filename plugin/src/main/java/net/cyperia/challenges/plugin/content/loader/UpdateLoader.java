@@ -41,11 +41,12 @@ public final class UpdateLoader extends ContentLoader {
       Document defaultConfig = Challenges.getInstance().getDefaultConfigDocument();
       defaultConfigVersion = defaultConfig == null ? pluginVersion : Version.parse(defaultConfig.getString(ConfigManager.Keys.CONFIG_VERSION));
       currentConfigVersion = Version.parse(Challenges.getInstance().getConfigDocument().getString(ConfigManager.Keys.CONFIG_VERSION));
-      Version latestVersion = newestRelease(fetchVersions(Bukkit.getMinecraftVersion()));
-
-      if (latestVersion != null && latestVersion.isNewerThan(pluginVersion)) {
-        Logger.info("A new version of Challenges is available: {}, you have {}", latestVersion, pluginVersion);
-        newestPluginVersion = false;
+      if (Challenges.getInstance().getConfigDocument().getBoolean(ConfigManager.Keys.UPDATE_CHECK, true)) {
+        Version latestVersion = newestRelease(fetchVersions(Bukkit.getMinecraftVersion()));
+        if (latestVersion != null && latestVersion.isNewerThan(pluginVersion)) {
+          Logger.info("A new version of Challenges is available: {}, you have {}", latestVersion, pluginVersion);
+          newestPluginVersion = false;
+        }
       }
       if (defaultConfigVersion.isNewerThan(currentConfigVersion)) {
         Logger.info("A new version of the config (plugins/Challenges/config.yml) is available");

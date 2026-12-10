@@ -26,18 +26,26 @@ public abstract class CustomChooseOptionMenuGenerator extends MultiPageSelectMen
   public static final int SIZE = 5 * 9;
   public static final int[] SLOTS = calcSlots(3, 7, SIZE);
 
-  private final LocalizableMessage menuName;
+  private final LocalizableMessage title;
+  private final LocalizableMessage subtitle;
 
-  protected CustomChooseOptionMenuGenerator(@NotNull LocalizableMessage menuName, @NotNull Map<String, ? extends SelectableKey> items) {
+  protected CustomChooseOptionMenuGenerator(@NotNull LocalizableMessage title, @NotNull LocalizableMessage subtitle, @NotNull Map<String, ? extends SelectableKey> items) {
     super(items.values().toArray(new SelectableKey[0]));
     this.menuType = MenuType.CUSTOM;
-    this.menuName = menuName;
+    this.title = title;
+    this.subtitle = subtitle;
   }
 
   @NotNull
   @Override
   public LocalizableMessage getMenuName() {
-    return menuName;
+    return title;
+  }
+
+  @NotNull
+  @Override
+  public LocalizableMessage getMenuSubtitle() {
+    return subtitle;
   }
 
   /**

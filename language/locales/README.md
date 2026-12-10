@@ -63,7 +63,7 @@ So `MenuType`, `SettingCategory`, `MenuSetting.SubSetting` and `AbstractChalleng
 | `suffix` | badges appended to item names (`new`, `updated`, `selected`) |
 | `title` | fullscreen title/subtitle pairs |
 | `stats` | statistic names (`stats.type.<statistic>`) and the stats/leaderboard screens |
-| `timer` | `timer.bar.*` (action bar), `timer.messages.*` (chat), `timer.time.format.*` *(global)* |
+| `timer` | `timer.style.*` (action bar), `timer.messages.*` (chat), `timer.time.format.*` *(global)* |
 | `menu` | `menu.generic.*` shared item/tooltip formats, then one document per `MenuType` |
 | `category` | one document per `SettingCategory`, plus `category.generic.*` shared descriptions/info lines |
 | `challenge` | one document per challenge/setting/goal, keyed by its `nameMessageKey`, plus `challenge.generic.*` for messages several goals share |

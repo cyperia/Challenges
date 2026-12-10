@@ -7,6 +7,7 @@ import net.cyperia.challenges.plugin.challenges.type.ChecklistGoal;
 import net.cyperia.challenges.plugin.challenges.type.abstraction.SharedCollectionGoal;
 import net.cyperia.challenges.plugin.content.i18n.MessageKey;
 import net.cyperia.challenges.plugin.management.server.ChallengeEndCause;
+import net.cyperia.challenges.plugin.spigot.events.CollectionFindEvent.Type;
 import net.cyperia.challenges.plugin.spigot.events.PlayerInventoryClickEvent;
 import net.cyperia.challenges.plugin.spigot.events.PlayerPickupItemEvent;
 import net.cyperia.challenges.plugin.utils.item.CollectableItem;
@@ -179,6 +180,36 @@ public class CollectAllItemsGoal extends SharedCollectionGoal implements Checkli
     return skipped.displayName();
   }
 
+  @Override
+  public boolean setDone(@NotNull String id, boolean done) {
+    CollectableItem item = CollectableItem.parse(id);
+    if (item == null || !allIds.contains(item.id()) || collectedItems.contains(item) == done) return false;
+    if (done) {
+      foundAt.put(item.id(), Challenges.getInstance().getChallengeTimer().getTime());
+      if (item.equals(currentItem)) {
+        nextItem();
+      } else {
+        itemsToFind.remove(item);
+        collectedItems.add(item);
+        foundOrder.add(item.id());
+      }
+    } else {
+      for (String found : VariantIds.undone(foundOrder, item.id())) {
+        foundOrder.remove(found);
+        finders.remove(found);
+        foundAt.remove(found);
+        CollectableItem covering = CollectableItem.parse(found);
+        if (covering != null) collectedItems.remove(covering);
+      }
+      CollectableItem previous = currentItem;
+      rebuildItemsToFind();
+      currentItem = previous != null && itemsToFind.remove(previous) ? previous : pollNextItem();
+    }
+    bossbar.update();
+    updateRanking();
+    return true;
+  }
+
   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void onClick(@NotNull PlayerInventoryClickEvent event) {
     ItemStack item = event.getCurrentItem();
@@ -212,7 +243,7 @@ public class CollectAllItemsGoal extends SharedCollectionGoal implements Checkli
     boolean current = item.equals(currentItem);
     if (!current && (isRandomOrder() || collectedItems.contains(item) || !itemsToFind.contains(item))) return;
     if (!shouldExecuteEffect(player)) return;
-    announceFind(FindType.ITEM, item.displayName(), player);
+    announceFind(Type.ITEM, item.id(), item.displayName(), item.icon(), player);
     SoundSample.PLING.broadcast();
     finders.put(item.id(), player.getUniqueId());
     foundAt.put(item.id(), Challenges.getInstance().getChallengeTimer().getTime());
@@ -352,7 +383,7 @@ public class CollectAllItemsGoal extends SharedCollectionGoal implements Checkli
   @NotNull
   private ChecklistEntry checklistEntry(@NotNull CollectableItem item, boolean done) {
     return new ChecklistEntry(item.displayName(), item.icon(), done,
-      Optional.ofNullable(finders.get(item.id())).stream().toList(), foundAt.get(item.id()));
+      Optional.ofNullable(finders.get(item.id())).stream().toList(), foundAt.get(item.id()), List.of(), item.id());
   }
 
   // Items are found strictly in the seeded order, so sorting by it restores the found order as long as the item pool did not change

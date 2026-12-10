@@ -38,6 +38,8 @@ layouts:
     challenges: 4
     start: 5
     teams: 7
+  start-only:
+    start: 4
   settings-only:
     challenges: 4
   settings-teams:

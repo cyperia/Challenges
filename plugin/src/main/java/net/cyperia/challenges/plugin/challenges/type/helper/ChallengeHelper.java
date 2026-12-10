@@ -161,12 +161,17 @@ public final class ChallengeHelper {
     return atRoundedBound ? SHIFT_STEP - 1 : SHIFT_STEP;
   }
 
-  private static final MenuClickType[] CLICK_TYPES = MenuClickType.values();
+  /**
+   * Preference order, not display order: a plain click is kept over a shift click that reaches the same value.
+   */
+  private static final MenuClickType[] CLICK_TYPES = {
+    MenuClickType.LEFT, MenuClickType.RIGHT, MenuClickType.LEFT_SHIFT, MenuClickType.RIGHT_SHIFT
+  };
 
   /**
    * Describes every click of a modifier that leads somewhere new. On a modifier with few steps several clicks
    * end up at the same bound, and listing those again would read as if they differed. Which of them survives
-   * follows the {@link MenuClickType} order, so an unmodified click is preferred over a shift click.
+   * follows {@link #CLICK_TYPES}, so an unmodified click is preferred over a shift click.
    */
   @NotNull
   @Contract(pure = true)

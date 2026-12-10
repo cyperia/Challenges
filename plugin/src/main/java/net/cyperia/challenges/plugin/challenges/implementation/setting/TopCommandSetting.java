@@ -43,10 +43,7 @@ public class TopCommandSetting extends Setting implements CommandProvider {
     if (environment == Environment.NORMAL) {
       getChallengeMessageKey("surface").send(player, Prefix.CHALLENGES);
 
-      Location location = player.getWorld().getHighestBlockAt(playerLocation).getLocation().add(0.5, 1, 0.5);
-      location.setYaw(playerLocation.getYaw());
-      location.setPitch(playerLocation.getPitch());
-      teleport(player, location);
+      teleport(player, BlockUtils.getNearestSafeSurface(playerLocation));
 
     } else {
       getChallengeMessageKey("overworld").send(player, Prefix.CHALLENGES);
@@ -57,7 +54,7 @@ public class TopCommandSetting extends Setting implements CommandProvider {
         target.setWorld(overworld);
         target.multiply(8);
         Challenges.getInstance().getWorldManager().loadChunkAfterPrefetch(target, chunk ->
-          teleport(player, overworld.getHighestBlockAt(target).getLocation().add(0.5, 1, 0.5)));
+          teleport(player, BlockUtils.getNearestSafeSurface(target)));
       } else {
         Location location = player.getBedSpawnLocation();
         if (location == null) location = BlockUtils.getCenteredSpawn(ChallengeAPI.getGameWorld(Environment.NORMAL));

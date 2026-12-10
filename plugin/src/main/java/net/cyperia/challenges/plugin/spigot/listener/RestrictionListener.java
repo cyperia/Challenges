@@ -1,6 +1,7 @@
 package net.cyperia.challenges.plugin.spigot.listener;
 
 import com.destroystokyo.paper.event.player.PlayerAdvancementCriterionGrantEvent;
+import io.papermc.paper.event.entity.EntityBreakByEntityEvent;
 import net.cyperia.challenges.plugin.ChallengeAPI;
 import net.cyperia.challenges.plugin.Challenges;
 import net.cyperia.challenges.plugin.utils.misc.ParticleUtils;
@@ -157,6 +158,12 @@ public class RestrictionListener implements Listener {
   @EventHandler(priority = EventPriority.LOW)
   public void onTarget(@NotNull EntityTargetEvent event) {
     if (ChallengeAPI.isPaused() && event.getTarget() != null)
+      event.setCancelled(true);
+  }
+
+  @EventHandler(priority = EventPriority.LOW)
+  public void onEntityBreakByEntity(@NotNull EntityBreakByEntityEvent event) {
+    if (ChallengeAPI.isPaused() && event.getRemover() instanceof Player player && player.getGameMode() != GameMode.CREATIVE)
       event.setCancelled(true);
   }
 

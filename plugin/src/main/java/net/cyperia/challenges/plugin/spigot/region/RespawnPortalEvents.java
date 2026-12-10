@@ -1,5 +1,6 @@
 package net.cyperia.challenges.plugin.spigot.region;
 
+import io.papermc.paper.event.player.AbstractRespawnEvent;
 import net.cyperia.challenges.plugin.spigot.events.PlayerRespawnLocationEvent;
 import net.cyperia.challenges.plugin.spigot.events.PlayerRespawnedEvent;
 import net.cyperia.challenges.plugin.spigot.events.PortalArrivedEvent;
@@ -10,6 +11,7 @@ import org.bukkit.PortalType;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerRespawnEvent.RespawnReason;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,8 +28,9 @@ public final class RespawnPortalEvents {
    * @return the location the listeners settled on, the same instance when none changed it
    */
   @NotNull
-  public static Location respawnLocation(@NotNull Player player, @NotNull Location location) {
-    PlayerRespawnLocationEvent event = new PlayerRespawnLocationEvent(player, location);
+  public static Location respawnLocation(@NotNull AbstractRespawnEvent respawn, @NotNull Location location) {
+    boolean worldSpawn = respawn.getRespawnReason() == RespawnReason.DEATH && !respawn.isBedSpawn() && !respawn.isAnchorSpawn();
+    PlayerRespawnLocationEvent event = new PlayerRespawnLocationEvent(respawn.getPlayer(), location, worldSpawn, respawn.getRespawnReason() == RespawnReason.END_PORTAL);
     Bukkit.getPluginManager().callEvent(event);
     return event.getRespawnLocation();
   }

@@ -47,7 +47,8 @@ public class VoidMapGenerator extends ChunkGenerator {
   @Override
   public void generateSurface(@NotNull WorldInfo worldInfo, @NotNull Random random, int chunkX, int chunkZ, @NotNull ChunkData chunkData) {
     if (chunkX == 0 && chunkZ == 0) {
-      chunkData.setBlock(0, SPAWN_BLOCK_Y, 0, Material.BEDROCK);
+      chunkData.setRegion(0, SPAWN_BLOCK_Y, 1, 3, SPAWN_BLOCK_Y + 1, 2, Material.BEDROCK);
+      chunkData.setRegion(1, SPAWN_BLOCK_Y, 0, 2, SPAWN_BLOCK_Y + 1, 3, Material.BEDROCK);
     }
     if (worldInfo.getEnvironment() == Environment.NORMAL) {
       fillCarvedStructures(worldInfo, chunkX, chunkZ, chunkData);
@@ -89,7 +90,7 @@ public class VoidMapGenerator extends ChunkGenerator {
 
   @Override
   public Location getFixedSpawnLocation(@NotNull World world, @NotNull Random random) {
-    return new Location(world, 0.5, SPAWN_BLOCK_Y + 1, 0.5);
+    return new Location(world, 1.5, SPAWN_BLOCK_Y + 1, 1.5);
   }
 
   @Override
@@ -154,7 +155,7 @@ public class VoidMapGenerator extends ChunkGenerator {
   }
 
   private static boolean isSpawnBlock(@NotNull Chunk chunk, int x, int y, int z) {
-    return chunk.getX() == 0 && chunk.getZ() == 0 && x == 0 && z == 0 && y == SPAWN_BLOCK_Y;
+    return chunk.getX() == 0 && chunk.getZ() == 0 && (x == 1 && z < 3 || z == 1 && x < 3) && y == SPAWN_BLOCK_Y;
   }
 
   private static boolean isFrozenOcean(@NotNull Biome biome) {

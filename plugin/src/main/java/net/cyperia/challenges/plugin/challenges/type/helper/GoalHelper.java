@@ -52,7 +52,8 @@ public final class GoalHelper {
   }
 
   /**
-   * Every playing player, with 0 points too, and every player who left with at least one point.
+   * Every playing player, with 0 points too, and every other player with points: creative and spectator
+   * players once they found something, players who left with at least one point.
    */
   @NotNull
   public static <V> Map<OfflinePlayer, Integer> createLeaderboardFromValues(@NotNull Map<UUID, V> map, @NotNull ToIntBiFunction<UUID, V> mapper) {
@@ -65,7 +66,7 @@ public final class GoalHelper {
       Player player = Bukkit.getPlayer(entry.getKey());
       if (player == null) {
         if (points >= 1) result.put(Bukkit.getOfflinePlayer(entry.getKey()), points);
-      } else if (points != 0 && countsPoints(player)) {
+      } else if (points != 0) {
         result.put(player, points);
       }
     }

@@ -19,6 +19,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -89,10 +90,14 @@ public class AnvilRainChallenge extends MenuSetting {
   private void handleTimeActivation() {
     Set<Chunk> chunks = ConcurrentHashMap.newKeySet();
     Challenges.getInstance().getPlayerManager().forEachChallengePlayer(player -> {
-      List<Chunk> targetChunks = getTargetChunks(player.getLocation().getChunk());
-      for (Chunk targetChunk : targetChunks) {
+      Location location = player.getLocation();
+      World world = location.getWorld();
+      OptionalInt height = anvilHeight(location.getBlockY(), world.getMinHeight(), world.getMaxHeight());
+      if (height.isEmpty()) return;
+
+      for (Chunk targetChunk : getTargetChunks(location.getChunk())) {
         if (!chunks.add(targetChunk)) continue;
-        spawnAnvils(targetChunk, getAnvilHeight(player.getLocation().getBlockY()));
+        spawnAnvils(targetChunk, height.getAsInt());
       }
     });
 
@@ -206,8 +211,10 @@ public class AnvilRainChallenge extends MenuSetting {
     return damageSetting.getAsInt();
   }
 
-  private int getAnvilHeight(int currentHeight) {
-    return currentHeight + 50;
+  // a player falling through the void is out of reach of any anvil
+  static OptionalInt anvilHeight(int playerY, int minHeight, int maxHeight) {
+    int height = Math.min(playerY + 50, maxHeight - 1);
+    return height < minHeight ? OptionalInt.empty() : OptionalInt.of(height);
   }
 
 }

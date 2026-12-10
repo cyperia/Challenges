@@ -2,10 +2,12 @@ package net.cyperia.challenges.plugin.management.menu.generator.impl.timer;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import net.cyperia.challenges.plugin.ChallengeAPI;
 import net.cyperia.challenges.plugin.Challenges;
 import net.cyperia.challenges.plugin.content.i18n.MessageKey;
 import net.cyperia.challenges.plugin.content.loader.LanguageLoader;
+import net.cyperia.challenges.plugin.management.menu.MenuEntry;
 import net.cyperia.challenges.plugin.management.menu.MenuType;
 import net.cyperia.challenges.plugin.management.menu.format.Interaction;
 import net.cyperia.challenges.plugin.management.menu.format.ItemFormatter;
@@ -30,6 +32,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +43,7 @@ public class TimerMenuGenerator extends AbstractTimerMenuGenerator implements Ve
 
   public static final int START_SLOT = 13;
   public static final int SHOW_SLOT = 20;
+  public static final int ENTRY_SLOT = 22;
   public static final int MODE_SLOT = 24;
   public static final int COUNTDOWN_SLOT = 30;
   public static final int TIME_SLOT = 32;
@@ -78,6 +82,9 @@ public class TimerMenuGenerator extends AbstractTimerMenuGenerator implements Ve
   private final TimerTimeMenuGenerator timeGenerator = new TimerTimeMenuGenerator();
   @Getter
   private final TimerCountdownMenuGenerator countdownGenerator = new TimerCountdownMenuGenerator();
+  @Setter
+  @Nullable
+  private MenuEntry entry;
 
   public TimerMenuGenerator() {
     timeGenerator.setSubMenu(true);
@@ -128,6 +135,8 @@ public class TimerMenuGenerator extends AbstractTimerMenuGenerator implements Ve
 
     inventory.setItem(COUNTDOWN_SLOT, createSubMenuItem(COUNTDOWN_MATERIAL, "countdown", countdownGenerator, locale));
     inventory.setItem(TIME_SLOT, createSubMenuItem(TIME_MATERIAL, "time", timeGenerator, locale));
+    MenuEntry entry = this.entry;
+    if (entry != null) inventory.setItem(ENTRY_SLOT, entry.createDisplayItem(locale));
   }
 
   @NotNull
@@ -178,6 +187,12 @@ public class TimerMenuGenerator extends AbstractTimerMenuGenerator implements Ve
 
     @Override
     public boolean handleMenuClick(@NotNull MenuClickInfo info) {
+      MenuEntry entry = TimerMenuGenerator.this.entry;
+      if (entry != null && info.getSlot() == ENTRY_SLOT) {
+        SoundSample.CLICK.play(info.getPlayer());
+        entry.open(info.getPlayer());
+        return true;
+      }
       return switch (info.getSlot()) {
         case TIME_SLOT -> openSubMenu(timeGenerator, info.getPlayer());
         case COUNTDOWN_SLOT -> openSubMenu(countdownGenerator, info.getPlayer());

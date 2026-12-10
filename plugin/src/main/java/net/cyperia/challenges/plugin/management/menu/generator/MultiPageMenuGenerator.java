@@ -1,7 +1,6 @@
 package net.cyperia.challenges.plugin.management.menu.generator;
 
 import com.google.common.base.Preconditions;
-import net.cyperia.challenges.plugin.content.i18n.MessageKey;
 import net.cyperia.commons.bukkit.utils.menu.MenuPosition;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -20,14 +19,7 @@ public abstract class MultiPageMenuGenerator extends AbstractMenuGenerator {
 
   @NotNull
   public Inventory createEmptyInventory(@NotNull Player viewer, int page) {
-    MessageKey title = getPageCount(viewer) == 1 ? MessageKey.of("menu.title-format") : MessageKey.of("menu.title-format-page");
-    return Bukkit.createInventory(MenuPosition.HOLDER, getInventorySize(),
-      title.asComponent(localeOf(viewer), getMenuName(), getMenuTitlePageArg(page)));
-  }
-
-  @NotNull
-  protected Object getMenuTitlePageArg(int page) {
-    return page + 1;
+    return Bukkit.createInventory(MenuPosition.HOLDER, getInventorySize(), createTitle(viewer, page));
   }
 
   @NotNull

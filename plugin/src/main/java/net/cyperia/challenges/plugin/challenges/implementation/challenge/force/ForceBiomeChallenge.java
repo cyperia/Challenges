@@ -5,10 +5,10 @@ import net.cyperia.challenges.plugin.challenges.type.ValueUnit;
 import net.cyperia.challenges.plugin.challenges.type.abstraction.CompletableForceChallenge;
 import net.cyperia.challenges.plugin.content.i18n.Prefix;
 import net.cyperia.challenges.plugin.management.server.scoreboard.ChallengeBossBar.BossBarInstance;
+import net.cyperia.challenges.plugin.utils.bukkit.misc.SavedBiomes;
 import net.cyperia.challenges.plugin.utils.item.DefaultItems;
 import net.cyperia.commons.common.config.Document;
 import net.kyori.adventure.bossbar.BossBar;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.block.Biome;
 import org.bukkit.entity.Player;
@@ -19,7 +19,6 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
-import java.util.Objects;
 import java.util.function.BiConsumer;
 
 public class ForceBiomeChallenge extends CompletableForceChallenge {
@@ -109,8 +108,8 @@ public class ForceBiomeChallenge extends CompletableForceChallenge {
   public void loadGameState(@NotNull Document document) {
     super.loadGameState(document);
     if (document.contains("target")) {
-      String biomeName = document.getString("target");
-      biome = Registry.BIOME.get(NamespacedKey.minecraft(Objects.requireNonNull(biomeName).toLowerCase()));
+      Object saved = document.getObject("target");
+      biome = saved == null ? null : Registry.BIOME.get(SavedBiomes.key(saved));
       setState(biome == null ? WAITING : COUNTDOWN);
     }
   }
@@ -118,7 +117,7 @@ public class ForceBiomeChallenge extends CompletableForceChallenge {
   @Override
   public void writeGameState(@NotNull Document document) {
     super.writeGameState(document);
-    document.set("target", biome);
+    document.set("target", biome == null ? null : biome.getKey().toString());
   }
 
 }

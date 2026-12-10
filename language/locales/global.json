@@ -76,7 +76,7 @@
       "entry-detail": "{@entry} <dark_gray>{@symbol.vertical}</dark_gray> <gray>{3}</gray>",
       "skipped": "<gray>...</gray>"
     },
-    "footer": ""
+    "title-footer": ""
   },
   "hotbar": {
     "format": "{0} <dark_gray>{@symbol.vertical}</dark_gray> <yellow>{1}</yellow>",
@@ -109,13 +109,6 @@
     "coming_soon.*colorize*": "<red>{0}</red>"
   },
   "timer": {
-    "bar": {
-      "up.*colorize*": "<gradient:#5B3FE4:#8A3FCF:{1}><b>{0}</b></gradient>",
-      "down.*colorize*": "<gradient:#55FFFF:#0088CC:{1}><b>{0}</b></gradient>",
-      "paused.*colorize*": "<gradient:#FF5555:#AA0000:{1}><b>{0}</b></gradient>",
-      "countdown.*colorize*": "<gradient:#FF5555:#AA0000:{1}><b>{0}</b></gradient>",
-      "format": "{@actionbar.format}"
-    },
     "time": {
       "format": {
         "seconds": "{mm}:{ss}",
@@ -123,7 +116,17 @@
         "hours": "{hh}:{mm}:{ss}",
         "day": "{d} {@generic.day} {hh}:{mm}:{ss}",
         "days": "{d} {@generic.days} {hh}:{mm}:{ss}"
+      },
+      "units": {
+        "seconds": "{s}s",
+        "minutes": "{m}m {s}s",
+        "hours": "{h}h {m}m {s}s",
+        "day": "{d}d {h}h {m}m {s}s",
+        "days": "{d}d {h}h {m}m {s}s"
       }
+    },
+    "style": {
+      "dots": "<dark_gray>{@symbol.dot}</dark_gray> {0} <dark_gray>{@symbol.dot}</dark_gray>"
     }
   },
   "command": {
@@ -171,8 +174,7 @@
     "title-delimiter": " <dark_gray>{@symbol.vertical}</dark_gray> ",
     "title-colored": "<blue>{0}</blue>",
     "title-format": "{@title-prefix}{@title-colored('{0}')}",
-    "title-format-page": "{@title-format('{0}')}{@title-delimiter}{@title-colored('{1}')}",
-    "title-name-format-sub": "{@title-colored('{0}')}{@title-delimiter}{@title-colored('{1}')}",
+    "title-format-sub": "{@title-format('{0}')}{@title-delimiter}{@title-colored('{1}')}",
     "goal": {
       "*colorize*": "<color:#f252d8>{0}</color>",
       "name": "*{@menu}*",
@@ -261,6 +263,11 @@
   },
   "category": {
     "info-format": "<gray>{0} <dark_gray>{@symbol.circle}</dark_gray> {1}</gray>",
+    "xxl": {
+      "*colorize*": "<color:#ffb400>{0}</color>",
+      "name": "*{@menu}*",
+      "info": "{@generic.info.count}"
+    },
     "misc_challenge": {
       "*colorize*": "<blue>{0}</blue>",
       "name": "*{@menu}*",
@@ -423,6 +430,9 @@
     "language": {
       "*colorize*": "<green>{0}</green>"
     },
+    "no-paused-collision": {
+      "*colorize*": "<gold>{0}</gold>"
+    },
     "pregame-movement": {
       "*colorize*": "<gold>{0}</gold>"
     },
@@ -452,6 +462,9 @@
     },
     "no-item-damage": {
       "*colorize*": "<dark_purple>{0}</dark_purple>"
+    },
+    "no-lava-near-players": {
+      "*colorize*": "<gold>{0}</gold>"
     },
     "mob-griefing": {
       "*colorize*": "<dark_purple>{0}</dark_purple>"
@@ -538,9 +551,6 @@
     },
     "soup": {
       "*colorize*": "<red>{0}</red>"
-    },
-    "hardcore-hearts": {
-      "*colorize*": "<color:#FF1313>{0}</color>"
     },
     "random-challenge": {
       "*colorize*": "<red>{0}</red>"
@@ -750,6 +760,9 @@
     "ice-floor": {
       "*colorize*": "<aqua>{0}</aqua>"
     },
+    "block-mob-drops": {
+      "*colorize*": "<color:#ffb400>{0}</color>"
+    },
     "level-border": {
       "*colorize*": "<yellow>{0}</yellow>"
     },
@@ -774,8 +787,28 @@
     "line-world": {
       "*colorize*": "<dark_aqua>{0}</dark_aqua>"
     },
+    "nether-start": {
+      "*colorize*": "<red>{0}</red>"
+    },
+    "reach-overworld": {
+      "*colorize*": "<green>{0}</green>"
+    },
     "grid-world": {
       "*colorize*": "<gold>{0}</gold>"
+    },
+    "chunk-heights": {
+      "*colorize*": "<green>{0}</green>"
+    },
+    "chain": {
+      "*colorize*": "<gold>{0}</gold>",
+      "sub": {
+        "length": {
+          "*colorize*": "<yellow>{0}</yellow>"
+        },
+        "shorten": {
+          "*colorize*": "<red>{0}</red>"
+        }
+      }
     },
     "all-blocks-same": {
       "*colorize*": "<aqua>{0}</aqua>"
@@ -1241,6 +1274,7 @@
     },
     "settings-modifier-strength": "<gray>{@generic.strength}: {0}</gray>",
     "settings-modifier-radius": "<gray>{@generic.radius}: {0}</gray>",
+    "settings-modifier-length": "<gray>{@generic.length}: {0}</gray>",
     "settings-modifier-damage": "<gray>{@generic.damage}: {0}</gray>",
     "settings-modifier-max-health": "<gray>{@generic.max-health}: {0}</gray>",
     "generic": {
@@ -1259,6 +1293,9 @@
         },
         "mob-equipment": {
           "*colorize*": "<gold>{0}</gold>"
+        },
+        "bred-mobs": {
+          "*colorize*": "<green>{0}</green>"
         }
       }
     },

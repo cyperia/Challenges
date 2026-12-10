@@ -24,8 +24,9 @@ public abstract class CustomChooseMultipleOptionsMenuGenerator extends CustomCho
 
   private final Collection<String> selectedKeys = new HashSet<>();
 
-  protected CustomChooseMultipleOptionsMenuGenerator(@NotNull LocalizableMessage menuName, @NotNull Map<String, ? extends SelectableKey> items) {
-    super(menuName, items);
+  protected CustomChooseMultipleOptionsMenuGenerator(@NotNull LocalizableMessage title, @NotNull LocalizableMessage subtitle,
+                                                     @NotNull Map<String, ? extends SelectableKey> items) {
+    super(title, subtitle, items);
   }
 
   public abstract void onSaveClick(@NotNull Player player, @NotNull String[] keys);

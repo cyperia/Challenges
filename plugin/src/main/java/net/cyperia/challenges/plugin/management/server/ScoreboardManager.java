@@ -41,8 +41,18 @@ public final class ScoreboardManager {
     PlayerScoreboards.forget(player);
   }
 
+  // Bars and the action bar are per player, so a join only builds the newcomer's. The sidebar may list who is
+  // online, its update is shared and only sends the lines that changed.
   public void handleJoin(@NotNull Player player) {
-    updateAll();
+    for (ChallengeBossBar bossbar : bossbars) {
+      bossbar.update(player);
+    }
+    if (currentScoreboard != null) {
+      currentScoreboard.update();
+    }
+    if (currentActionBar != null) {
+      currentActionBar.send(player);
+    }
   }
 
   @ScheduledTask(timerPolicy = TimerPolicy.COUNTDOWN, ticks = 20, async = false)

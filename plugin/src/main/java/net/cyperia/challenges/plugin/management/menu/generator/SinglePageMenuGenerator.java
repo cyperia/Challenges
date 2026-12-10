@@ -1,6 +1,5 @@
 package net.cyperia.challenges.plugin.management.menu.generator;
 
-import net.cyperia.challenges.plugin.content.i18n.MessageKey;
 import net.cyperia.commons.bukkit.utils.menu.MenuPosition;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -29,8 +28,7 @@ public abstract class SinglePageMenuGenerator extends AbstractMenuGenerator {
   @NotNull
   @Override
   public final Inventory createInventory(@NotNull Player viewer, int page) {
-    Inventory inventory = Bukkit.createInventory(MenuPosition.HOLDER, getInventorySize(),
-      MessageKey.of("menu.title-format").asComponent(localeOf(viewer), getMenuName()));
+    Inventory inventory = Bukkit.createInventory(MenuPosition.HOLDER, getInventorySize(), createTitle(viewer, 0));
     renderPage(inventory, 0, viewer);
     return inventory;
   }

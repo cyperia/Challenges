@@ -1,8 +1,11 @@
 package net.cyperia.commons.bukkit.utils.item;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
+import io.papermc.paper.datacomponent.DataComponentType;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.cyperia.commons.bukkit.core.BukkitModule;
 import net.cyperia.commons.common.config.Document;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
@@ -26,6 +29,8 @@ import java.util.*;
 public class ItemBuilder {
 
   private static final ItemFlag[] ALL_FLAGS = ItemFlag.values();
+
+  private static final Material DISPLAY_BASE = Material.PAPER;
 
   protected ItemStack item;
   protected ItemMeta meta;
@@ -145,7 +150,6 @@ public class ItemBuilder {
     return addFlag(ALL_FLAGS);
   }
 
-  @SuppressWarnings({"UnstableApiUsage"})
   protected void applyDummyAttributeModifier() {
     try {
       // hacky fix to make paper hide damage attributes (only works with custom modifiers), "Vanilla behavior since 1.20.5"
@@ -161,8 +165,67 @@ public class ItemBuilder {
           org.bukkit.inventory.EquipmentSlotGroup.ANY
         ));
       }
-    } catch (Throwable ignored) { // defend against experimental api changes
+    } catch (Throwable _) { // defend against experimental api changes
     }
+  }
+
+  /**
+   * Turns the item into a display-only icon: {@link #hideAttributes() hides its attributes}, and items
+   * that carry client-side tooltip text or behaviour no {@link ItemFlag} or tooltip display can switch
+   * off are rebuilt on a neutral {@link #DISPLAY_BASE} that renders the original model.
+   * Never use this for items players are meant to actually use, see {@link #getDisplayedType(ItemStack)}.
+   */
+  @NotNull
+  public ItemBuilder asDisplayItem() {
+    hideAttributes();
+    if (!needsDisplayBase(item.getType())) return this;
+
+    try {
+      ItemStack original = build();
+      ItemStack display = original.withType(DISPLAY_BASE); // keeps amount, meta and every changed component
+      // the prototype values of the original type are not part of the copied patch
+      copyData(original, display, DataComponentTypes.ITEM_MODEL);
+      copyData(original, display, DataComponentTypes.ITEM_NAME);
+      copyData(original, display, DataComponentTypes.RARITY);
+      copyData(original, display, DataComponentTypes.MAX_STACK_SIZE);
+      display.unsetData(DataComponentTypes.BUNDLE_CONTENTS); // inert on the base, would only ship the contents to the client
+
+      item = display;
+      meta = display.getItemMeta();
+    } catch (Throwable _) { // the data component api only exists on modern paper
+    }
+    return this;
+  }
+
+  /**
+   * The type an icon of {@link #asDisplayItem()} shows, or the item's own type for any other item.
+   */
+  @NotNull
+  public static Material getDisplayedType(@NotNull ItemStack item) {
+    if (item.getType() != DISPLAY_BASE) return item.getType();
+
+    try {
+      Key model = item.getData(DataComponentTypes.ITEM_MODEL);
+      Material shown = model == null ? null : Material.matchMaterial(model.asString());
+      return shown != null ? shown : item.getType();
+    } catch (Throwable _) {
+      return item.getType();
+    }
+  }
+
+  // bundles: client-side scroll/insert handling and the fullness bar
+  // smithing templates, disc fragment: description text the client adds without any tooltip display check
+  // brush, knowledge book: the client plays their use (brush animation, book vanishes) before the server cancels it
+  private static boolean needsDisplayBase(@NotNull Material type) {
+    String name = type.name();
+    return name.endsWith("BUNDLE") || name.endsWith("_SMITHING_TEMPLATE") || name.equals("DISC_FRAGMENT_5")
+      || name.equals("BRUSH") || name.equals("KNOWLEDGE_BOOK");
+  }
+
+  private static <T> void copyData(@NotNull ItemStack from, @NotNull ItemStack to, @NotNull DataComponentType.Valued<T> type) {
+    T value = from.getData(type);
+    if (value == null) to.unsetData(type);
+    else to.setData(type, value);
   }
 
   @NotNull

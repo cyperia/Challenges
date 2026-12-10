@@ -12,7 +12,9 @@ import org.bukkit.WorldBorder;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.SpawnChangeEvent;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -26,6 +28,8 @@ import java.util.List;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,6 +46,8 @@ class BorderManagerTest {
   private final FakeBorder real = new FakeBorder(world);
   private final List<FakeBorder> drawn = new ArrayList<>();
   private final AbstractChallenge level = challenge("level-border");
+  private final List<Player> audience = new ArrayList<>();
+  private final Player viewer = viewer(world);
 
   @BeforeEach
   void setUp() {
@@ -60,7 +66,29 @@ class BorderManagerTest {
     when(world.getName()).thenReturn("world");
     when(world.getEnvironment()).thenReturn(World.Environment.NORMAL);
     when(world.getSpawnLocation()).thenAnswer(_ -> new Location(world, 12, 64, 7));
+    audience.add(viewer);
+    PlayerManager players = Challenges.getInstance().getPlayerManager();
+    doAnswer(invocation -> {
+      Consumer<Player> action = invocation.getArgument(0);
+      List.copyOf(audience).forEach(action);
+      return null;
+    }).when(players).forEachAudience(any());
     border = new BorderManager();
+  }
+
+  // A player in the world whose client shows whatever border was last set on them
+  private Player viewer(World in) {
+    Player player = mock(Player.class);
+    AtomicReference<WorldBorder> shown = new AtomicReference<>();
+    when(player.getWorld()).thenReturn(in);
+    when(player.getUniqueId()).thenReturn(UUID.randomUUID());
+    when(player.getLocation()).thenAnswer(_ -> new Location(in, 0.5, 64, 0.5));
+    doAnswer(invocation -> {
+      shown.set(invocation.getArgument(0));
+      return null;
+    }).when(player).setWorldBorder(any());
+    when(player.getWorldBorder()).thenAnswer(_ -> shown.get());
+    return player;
   }
 
   @AfterEach
@@ -259,6 +287,7 @@ class BorderManagerTest {
     World nether = mock(World.class, RETURNS_DEEP_STUBS);
     when(nether.getEnvironment()).thenReturn(World.Environment.NETHER);
     when(Challenges.getInstance().getGameWorldStorage().getGameWorlds()).thenReturn(List.of(nether));
+    when(viewer.getWorld()).thenReturn(nether);
 
     border.setCenter(nether, new Location(nether, 10, 70, -3));
     border.setSize(10, 0);
@@ -401,6 +430,65 @@ class BorderManagerTest {
     verify(player).teleportAsync(target.capture());
     assertEquals(0.5, target.getValue().getX(), 1e-9);
     assertEquals(0.5, target.getValue().getZ(), 1e-9);
+  }
+
+  @Test
+  void everyPlayerWatchesABorderOfTheirOwn() {
+    Player other = viewer(world);
+    audience.add(other);
+
+    border.setSize(10, 0);
+
+    assertEquals(2, drawn.size());
+    assertTrue(drawn.contains((FakeBorder) viewer.getWorldBorder()));
+    assertTrue(drawn.contains((FakeBorder) other.getWorldBorder()));
+    assertTrue(viewer.getWorldBorder() != other.getWorldBorder());
+    assertEquals(10, ((FakeBorder) other.getWorldBorder()).size);
+  }
+
+  @Test
+  void aChangeIsWrittenOntoTheBorderAPlayerAlreadyWatches() {
+    border.setSize(10, 0);
+    border.setSize(20, 0);
+
+    verify(viewer, times(1)).setWorldBorder(any());
+    assertEquals(20, drawn().size);
+  }
+
+  @Test
+  void aPlayerWhoLeftComesBackToANewBorder() {
+    border.setSize(10, 0);
+    WorldBorder before = viewer.getWorldBorder();
+    border.onQuit(new PlayerQuitEvent(viewer, Component.empty(), PlayerQuitEvent.QuitReason.DISCONNECTED));
+
+    UUID id = viewer.getUniqueId();
+    Player rejoined = viewer(world);
+    when(rejoined.getUniqueId()).thenReturn(id);
+    border.sendTo(rejoined);
+
+    assertTrue(rejoined.getWorldBorder() != before);
+    assertEquals(10, ((FakeBorder) rejoined.getWorldBorder()).size);
+  }
+
+  @Test
+  void aBorderSomethingElseReplacedIsPutBack() {
+    border.setSize(10, 0);
+    WorldBorder own = viewer.getWorldBorder();
+    viewer.setWorldBorder(null);
+    // a dead player is not held to the border, which keeps this to the border alone
+    when(viewer.isDead()).thenReturn(true);
+
+    border.holdPlayers();
+
+    assertEquals(own, viewer.getWorldBorder());
+  }
+
+  @Test
+  void aPlayerLeftWithTheWorldsBorderWhenTheBorderGoes() {
+    border.setSize(10, 0);
+    border.reset();
+
+    assertEquals(null, viewer.getWorldBorder());
   }
 
   private FakeBorder drawn() {

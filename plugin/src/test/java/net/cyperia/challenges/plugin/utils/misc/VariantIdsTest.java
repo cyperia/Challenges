@@ -38,4 +38,16 @@ class VariantIdsTest {
     assertEquals(List.of("item/minecraft:enchanted_book"), pairs);
   }
 
+  @Test
+  void undoingAFindTakesBackEveryFindCoveringIt() {
+    List<String> found = List.of("minecraft:zombie", "minecraft:zombie[baby]", "minecraft:zombie[baby,holding=iron_sword]",
+      "minecraft:husk[baby]", "minecraft:skeleton");
+
+    assertEquals(List.of("minecraft:zombie", "minecraft:zombie[baby]", "minecraft:zombie[baby,holding=iron_sword]"),
+      VariantIds.undone(found, "minecraft:zombie"));
+    assertEquals(List.of("minecraft:zombie[baby,holding=iron_sword]"),
+      VariantIds.undone(found, "minecraft:zombie[baby,holding=iron_sword]"));
+    assertEquals(List.of(), VariantIds.undone(found, "minecraft:creeper"));
+  }
+
 }

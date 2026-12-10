@@ -25,6 +25,7 @@
     "console": "<dark_red><b>Console</b></dark_red>",
     "strength": "Strength",
     "radius": "Radius",
+    "length": "Length",
     "damage": "Damage",
     "max-health": "Max health",
     "everyone": "<dark_purple>Everyone</dark_purple>",
@@ -112,12 +113,6 @@
     }
   },
   "timer": {
-    "bar": {
-      "up": "{@format('*{0}*')}",
-      "down": "{@format('*{0}*')}",
-      "paused": "{@format('<gray>*Timer paused*</gray>')}",
-      "countdown": "{@format('<gray>Start in *{0}*</gray>')}"
-    },
     "messages": {
       "started": "<gray>The timer has been <green>started</green></gray>",
       "paused": "<gray>The timer has been <red>paused</red></gray>",
@@ -144,6 +139,11 @@
         "already-running": "<gray>The countdown is <red>already running</red></gray>",
         "not-running": "<gray>The countdown is <red>not running</red></gray>"
       }
+    },
+    "style": {
+      "label": "<b>Challenge</b> <dark_gray>{@symbol.vertical}</dark_gray>",
+      "paused": "Timer paused",
+      "countdown": "<gray><!b>Start in</!b></gray> {0}"
     }
   },
   "menu": {
@@ -276,6 +276,12 @@
         "{0}",
         "<gray>Timer:</gray> <yellow>{1}</yellow>"
       ],
+      "edit": {
+        "tick": "Tick off",
+        "undo": "Undo the find",
+        "done": "<yellow>{0}</yellow> <gray>has been ticked off by <yellow>{1}</yellow></gray>",
+        "undone": "<gray>The find of</gray> <yellow>{0}</yellow> <gray>has been undone by <yellow>{1}</yellow></gray>"
+      },
       "view": {
         "sort": {
           "default": "Sort: Default",
@@ -470,6 +476,13 @@
     }
   },
   "category": {
+    "xxl": {
+      "menu": "XXL Projects",
+      "desc": [
+        "*Big projects* that keep",
+        "you busy for *long rounds*"
+      ]
+    },
     "misc_challenge": {
       "menu": "Miscellaneous",
       "desc": [
@@ -706,7 +719,8 @@
     "respawn": {
       "name": "*Respawn*",
       "desc": [
-        "When you *die*, you won't be a *spectator*"
+        "When you *die*, you won't be a *spectator*",
+        "Without it, hearts show in *hardcore style*"
       ]
     },
     "split-health": {
@@ -734,6 +748,14 @@
       "command-current": "<gray>The current language is <yellow>{0}</yellow></gray>",
       "command-changing": "<gray>The language is being changed...</gray>",
       "command-changed": "<gray>The language has been set to <yellow>{0}</yellow> <dark_gray>(<yellow>{1}</yellow>)</dark_gray></gray>"
+    },
+    "no-paused-collision": {
+      "name": "*No Pushing Before Start*",
+      "desc": [
+        "Players *do not push* each other",
+        "while the timer is *stopped*"
+      ],
+      "*colorize*": "<red>{0}</red>"
     },
     "pregame-movement": {
       "name": "*Move Before Start*",
@@ -826,6 +848,14 @@
       "desc": [
         "*Items* are *unbreakable*"
       ]
+    },
+    "no-lava-near-players": {
+      "name": "*No Lava Near Players*",
+      "desc": [
+        "*Lava* cannot be poured",
+        "*close* to other *players*"
+      ],
+      "denied": "<gray>Another *player* is too *close* to pour *lava* here</gray>"
     },
     "mob-griefing": {
       "name": "*No Mob Griefing*",
@@ -1045,13 +1075,6 @@
       "desc": [
         "When you use a *mushroom soup*",
         "you will be healed for *4 hearts*"
-      ]
-    },
-    "hardcore-hearts": {
-      "name": "*Hardcore Hearts*",
-      "desc": [
-        "The *hearts* are displayed in *hardcore style*",
-        "To see the change, you *must* *rejoin*"
       ]
     },
     "random-challenge": {
@@ -1622,6 +1645,26 @@
       ],
       "bossbar": "{@bossbar.format-arg('<aqua>Ice floor</aqua>', '{0}')}"
     },
+    "block-mob-drops": {
+      "name": "*Block = Mob Drops*",
+      "desc": [
+        "Nothing drops except *found blocks*,",
+        "and they drop the loot of a *random mob*.",
+        "The *bossbar* shows the next block to find"
+      ],
+      "bossbar": "{@bossbar.format-arg('Find <yellow>{0}</yellow>', '<green>{1}</green> <dark_gray>/</dark_gray> <yellow>{2}</yellow>')}",
+      "bossbar-loading": "{@bossbar.format('Loading blocks..')}",
+      "bossbar-done": "{@bossbar.format('Every reachable block is found')}",
+      "next": "<gray>Next block:</gray> <yellow>{0}</yellow>",
+      "found": "<yellow>{0}</yellow> <gray>found</gray> <yellow>{1}</yellow><gray>. From now on it drops the loot of:</gray> <yellow>{2}</yellow>",
+      "found-by": "Found by <yellow>{0}</yellow>",
+      "menu-title": "Found Blocks",
+      "mob": "<gray>Mob:</gray> <yellow>{0}</yellow>",
+      "drops": "<gray>Drops:</gray>",
+      "drop": "<gray>-</gray> <yellow>{0}</yellow>",
+      "drops-none": "<gray>Drops:</gray> <yellow>nothing</yellow>",
+      "not-enabled": "{0} <gray>is not enabled</gray>"
+    },
     "level-border": {
       "name": "*Level = Border*",
       "desc": [
@@ -1683,6 +1726,21 @@
         "wide. Next to the *line* is the *void*"
       ]
     },
+    "nether-start": {
+      "name": "*Nether Start*",
+      "desc": [
+        "You *start* in the *nether* and",
+        "*respawn* there after dying"
+      ]
+    },
+    "reach-overworld": {
+      "name": "*Reach the Overworld*",
+      "desc": [
+        "Start on the *outer end islands*. The",
+        "*exit portal* leads into the *nether*,",
+        "find your way back to the *overworld*"
+      ]
+    },
     "grid-world": {
       "name": "*Grid World*",
       "desc": [
@@ -1690,6 +1748,40 @@
         "of bars every *5 blocks*. About *90%* of the",
         "blocks are gone, *spawners* and *portals* stay"
       ]
+    },
+    "chunk-heights": {
+      "name": "*Chunks at Random Heights*",
+      "desc": [
+        "Every *chunk* sits randomly *higher*",
+        "or *lower* than its neighbours,",
+        "sometimes with huge *cliffs*"
+      ]
+    },
+    "chain": {
+      "name": "*{@menu}*",
+      "desc": [
+        "Every player hangs in a *row* on",
+        "one *chain* and drags the others",
+        "along, even when somebody *falls*.",
+        "Every bit of *damage* shortens the *chain*"
+      ],
+      "menu": "Chained Together",
+      "sub": {
+        "length": {
+          "name": "*Length*",
+          "desc": [
+            "How long the *chain*",
+            "is at the start"
+          ]
+        },
+        "shorten": {
+          "name": "*Shorter on Damage*",
+          "desc": [
+            "Every bit of *damage*",
+            "shortens the *chain*"
+          ]
+        }
+      }
     },
     "all-blocks-same": {
       "name": "*All Blocks Same*",
@@ -2921,6 +3013,15 @@
             "Every *item, armor and rider*",
             "of a mob has to be",
             "killed on its own"
+          ]
+        },
+        "bred-mobs": {
+          "name": "*Bred Mobs*",
+          "desc": [
+            "*Bred* mobs count as well,",
+            "like babies or coats.",
+            "When off, only variants",
+            "never found in the wild"
           ]
         }
       },

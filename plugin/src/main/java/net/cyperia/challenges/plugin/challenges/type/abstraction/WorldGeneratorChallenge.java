@@ -1,10 +1,13 @@
 package net.cyperia.challenges.plugin.challenges.type.abstraction;
 
+import net.cyperia.challenges.plugin.ChallengeAPI;
 import net.cyperia.challenges.plugin.Challenges;
 import net.cyperia.challenges.plugin.challenges.type.helper.ChallengeHelper;
+import net.cyperia.challenges.plugin.challenges.type.helper.StartDimensionHelper;
 import net.cyperia.challenges.plugin.management.server.GameWorldStorage;
 import net.cyperia.challenges.plugin.spigot.events.PlayerRespawnLocationEvent;
 import net.cyperia.challenges.plugin.spigot.events.PortalTravelEvent;
+import net.cyperia.challenges.plugin.spigot.generator.ChunkHeightsGenerator;
 import net.cyperia.challenges.plugin.spigot.generator.ConvertingWorldGenerator;
 import net.cyperia.challenges.plugin.spigot.generator.VoidMapGenerator;
 import net.cyperia.challenges.plugin.utils.misc.BlockUtils;
@@ -25,6 +28,8 @@ import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.structure.Structure;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public abstract class WorldGeneratorChallenge extends OneEnabledSetting {
 
@@ -52,8 +57,19 @@ public abstract class WorldGeneratorChallenge extends OneEnabledSetting {
   @Override
   protected void onEnable() {
     ChallengeHelper.runSync(() -> {
-      if (isEnabled()) getStorage().useGeneratedWorlds(getWorldNamePrefix(), this::createGenerator);
+      if (!isEnabled()) return;
+      getStorage().useGeneratedWorlds(getWorldNamePrefix(), this::createGenerator);
+      raiseSpawnOntoGround();
     });
+  }
+
+  // The generators can only name the spawn column; the ground height is read from the region owning it
+  private void raiseSpawnOntoGround() {
+    for (World world : ChallengeAPI.getGameWorlds()) {
+      if (world.getEnvironment() != Environment.NORMAL || !(world.getGenerator() instanceof ConvertingWorldGenerator generator)) continue;
+      int x = generator.spawnX(), z = generator.spawnZ();
+      Regions.at(plugin, new Location(world, x, 0, z), () -> world.setSpawnLocation(x, world.getHighestBlockYAt(x, z) + 1, z));
+    }
   }
 
   @Override
@@ -89,6 +105,7 @@ public abstract class WorldGeneratorChallenge extends OneEnabledSetting {
     if (!isGeneratedWorld(world)) return;
     if (world.getGenerator() instanceof VoidMapGenerator generator) generator.cleanUp(event.getChunk());
     if (world.getGenerator() instanceof ConvertingWorldGenerator generator) generator.cleanUp(event.getChunk(), event.isNewChunk());
+    if (world.getGenerator() instanceof ChunkHeightsGenerator && event.isNewChunk()) ChunkHeightsGenerator.moveEntities(event.getChunk());
   }
 
   private boolean isGeneratedWorld(@NotNull World world) {
@@ -102,7 +119,11 @@ public abstract class WorldGeneratorChallenge extends OneEnabledSetting {
     World replacement = getStorage().getReplacement(player.getWorld());
     // Canvas refuses a teleport while the player is still logging in
     if (replacement != null) {
-      Regions.nextTick(Challenges.getInstance(), player, () -> player.teleportAsync(BlockUtils.getCenteredSpawn(replacement)));
+      Regions.nextTick(Challenges.getInstance(), player, () -> {
+        // Before the first start everybody waits where the round starts, like at an End City for Reach the Overworld
+        if (ChallengeAPI.isFresh()) StartDimensionHelper.moveToStart(List.of(player));
+        else player.teleportAsync(BlockUtils.getCenteredSpawn(replacement));
+      });
     }
   }
 

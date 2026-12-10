@@ -8,6 +8,7 @@ import net.cyperia.challenges.plugin.challenges.type.IGoal;
 import net.cyperia.challenges.plugin.content.i18n.LocalizableMessage;
 import net.cyperia.challenges.plugin.content.i18n.Prefix;
 import net.cyperia.challenges.plugin.management.files.ConfigManager;
+import net.cyperia.challenges.plugin.spigot.events.ChallengeEndEvent;
 import net.cyperia.commons.bukkit.utils.animation.SoundSample;
 import net.cyperia.commons.bukkit.utils.logging.Logger;
 import net.cyperia.commons.common.config.Document;
@@ -64,10 +65,14 @@ public final class ServerManager {
   }
 
   public void endChallenge(@NotNull ChallengeEndCause endCause, Supplier<List<Player>> winnerGetter) {
+    endChallenge(endCause, winnerGetter, ChallengeEndEvent.Source.GOAL);
+  }
+
+  public void endChallenge(@NotNull ChallengeEndCause endCause, Supplier<List<Player>> winnerGetter, @NotNull ChallengeEndEvent.Source source) {
     if (!Regions.isGlobalThread()) {
       // The game state is owned by the global region, and PlayerGameModeChangeEvent may only be triggered synchronously
       Logger.debug("End challenge called off the global region, scheduling task (Caller: {}", ReflectionUtils.getCallerName(1));
-      Regions.global(Challenges.getInstance(), () -> endChallenge(endCause, winnerGetter));
+      Regions.global(Challenges.getInstance(), () -> endChallenge(endCause, winnerGetter, source));
       return;
     }
 
@@ -105,6 +110,7 @@ public final class ServerManager {
     LocalizableMessage timeFormat = Challenges.getInstance().getChallengeTimer().getFormattedTime();
     endCause.getMessage(!winners.isEmpty()).broadcast(Prefix.CHALLENGES, timeFormat, winnersFormat, seed);
 
+    Bukkit.getPluginManager().callEvent(new ChallengeEndEvent(endCause, winners, source));
     Challenges.getInstance().getAutoResetManager().handleChallengeEnd(endCause);
 
   }

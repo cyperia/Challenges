@@ -10,8 +10,6 @@ import net.cyperia.challenges.plugin.content.i18n.hook.LanguageProvider;
 import net.cyperia.challenges.plugin.content.i18n.hook.MessageTranslatorDelegate;
 import net.cyperia.challenges.plugin.content.i18n.impl.MessageKeyImpl;
 import net.cyperia.challenges.plugin.content.loader.LanguageLoader;
-import net.cyperia.challenges.plugin.management.files.ConfigManager;
-import net.cyperia.commons.bukkit.utils.logging.Logger;
 import net.cyperia.commons.common.config.Document;
 import net.cyperia.commons.common.misc.ReflectionUtils;
 import org.bukkit.entity.Player;
@@ -159,11 +157,6 @@ public class TranslationManager {
       extractFlattenedMessagesInto(globalDocument, messageBundle, MessageFormatter.SUB_DOCUMENT_DELIMITER, "");
     }
     extractFlattenedMessagesInto(document, messageBundle, MessageFormatter.SUB_DOCUMENT_DELIMITER, "");
-
-    Document config = Challenges.getInstance().getConfigDocument();
-    if (config.contains(ConfigManager.Keys.TIMER_COLORS)) {
-      messageBundle.putAll(TimerColors.colorizers(config.getDocument(ConfigManager.Keys.TIMER_COLORS), Logger::warn));
-    }
 
     if (messageTranslatorDelegate != null) {
       applyMessageBundleOverride(locale, messageBundle);

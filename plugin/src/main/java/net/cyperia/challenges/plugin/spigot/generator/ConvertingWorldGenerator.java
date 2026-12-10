@@ -7,11 +7,13 @@ import org.bukkit.ChunkSnapshot;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.World.Environment;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Random;
@@ -29,6 +31,23 @@ public abstract class ConvertingWorldGenerator extends ChunkGenerator {
 
   protected ConvertingWorldGenerator(@NotNull Material replacement) {
     this.replacement = replacement;
+  }
+
+  // World creation runs on the global region, which owns no chunk to read the ground from, so the spawn
+  // height is raised by WorldGeneratorChallenge once the world exists.
+  @Nullable
+  @Override
+  public Location getFixedSpawnLocation(@NotNull World world, @NotNull Random random) {
+    if (world.getEnvironment() != Environment.NORMAL) return null;
+    return new Location(world, spawnX() + 0.5, world.getSeaLevel(), spawnZ() + 0.5);
+  }
+
+  public int spawnX() {
+    return 0;
+  }
+
+  public int spawnZ() {
+    return 0;
   }
 
   protected abstract boolean replaces(int x, int y, int z, @NotNull Material type);

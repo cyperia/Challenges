@@ -17,7 +17,7 @@ public final class CanvasRespawnPortalAdapter implements Listener {
   @EventHandler
   public void onRespawn(@NotNull PlayerRespawnAsyncEvent event) {
     Location original = event.getRespawnLocation();
-    Location settled = RespawnPortalEvents.respawnLocation(event.getPlayer(), original);
+    Location settled = RespawnPortalEvents.respawnLocation(event, original);
     if (settled != original) event.setRespawnLocation(settled);
   }
 

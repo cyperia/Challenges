@@ -26,14 +26,17 @@ public final class PlayerScoreboards {
   }
 
   /**
-   * Runs the task on the global region with the player's board, then puts the board on the player
-   * unless they are on a scoreboard another plugin set.
+   * Runs the task on the global region with the board the player sees: the one another plugin (the tablist)
+   * already put on them, otherwise a new one that is then put on the player.
    */
   public static void use(@NotNull Player player, @NotNull Consumer<Scoreboard> task) {
     Challenges plugin = Challenges.getInstance();
     Regions.global(plugin, () -> {
       if (!player.isOnline()) return;
-      Scoreboard board = boards.computeIfAbsent(player.getUniqueId(), _ -> Bukkit.getScoreboardManager().getNewScoreboard());
+      Scoreboard main = Bukkit.getScoreboardManager().getMainScoreboard();
+      Scoreboard current = player.getScoreboard();
+      Scoreboard board = boards.compute(player.getUniqueId(), (_, own) ->
+        current != main ? current : own != null ? own : Bukkit.getScoreboardManager().getNewScoreboard());
       task.accept(board);
       Regions.entity(plugin, player, () -> install(player, board));
     });
@@ -52,6 +55,7 @@ public final class PlayerScoreboards {
     Regions.global(Challenges.getInstance(), () -> boards.remove(id));
   }
 
+  // Another plugin may have put its board on the player since, the next use moves onto that one
   private static void install(@NotNull Player player, @NotNull Scoreboard board) {
     if (player.getScoreboard() == Bukkit.getScoreboardManager().getMainScoreboard()) {
       player.setScoreboard(board);

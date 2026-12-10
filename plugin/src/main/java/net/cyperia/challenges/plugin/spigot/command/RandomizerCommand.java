@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.cyperia.challenges.plugin.Challenges;
 import net.cyperia.challenges.plugin.challenges.type.abstraction.RandomizerSetting;
 import net.cyperia.challenges.plugin.challenges.type.abstraction.RandomizerSetting.Pairing;
+import net.cyperia.challenges.plugin.content.i18n.LocalizableMessage;
 import net.cyperia.challenges.plugin.content.i18n.MessageKey;
 import net.cyperia.challenges.plugin.content.i18n.Prefix;
 import net.cyperia.challenges.plugin.management.command.ChallengeCommand;
@@ -87,7 +88,7 @@ public class RandomizerCommand implements ChallengeCommand {
     }
 
     SoundSample.PLOP.play(player);
-    new RandomizerPairingsMenuGenerator(query, matches).openMenu(player, 0);
+    new RandomizerPairingsMenuGenerator(LocalizableMessage.wrap(query), matches).openMenu(player, 0);
   }
 
   private static void sendObtainChain(@NotNull Player player, @NotNull Material item) {

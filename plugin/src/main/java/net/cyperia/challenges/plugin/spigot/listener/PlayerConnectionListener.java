@@ -29,7 +29,7 @@ import java.util.Locale;
 
 public class PlayerConnectionListener implements Listener {
 
-  private final boolean messages;
+  private final JoinQuitMessages messages;
   private final boolean timerPausedInfo;
   private final boolean startTimerOnJoin;
   private final boolean resetOnLastQuit;
@@ -38,7 +38,7 @@ public class PlayerConnectionListener implements Listener {
 
   public PlayerConnectionListener() {
     Document config = Challenges.getInstance().getConfigDocument();
-    messages = config.getBoolean(ConfigManager.Keys.JOIN_QUIT_MESSAGES);
+    messages = JoinQuitMessages.parse(config.getString(ConfigManager.Keys.JOIN_QUIT_MESSAGES, "challenges"));
     timerPausedInfo = config.getBoolean(ConfigManager.Keys.TIMER_IS_PAUSED_INFO);
     startTimerOnJoin = config.getBoolean(ConfigManager.Keys.START_ON_FIRST_JOIN);
     resetOnLastQuit = config.getBoolean(ConfigManager.Keys.RESET_ON_LAST_LEAVE);
@@ -121,10 +121,10 @@ public class PlayerConnectionListener implements Listener {
       }
     }
 
-    if (messages || !playerVisible) {
+    if (messages != JoinQuitMessages.VANILLA || !playerVisible) {
       event.joinMessage(null);
     }
-    if (messages && playerVisible) {
+    if (messages == JoinQuitMessages.CHALLENGES && playerVisible) {
       player.sendMessage("");
       MessageKey.of("server.join").broadcast(Prefix.CHALLENGES, event.getPlayer());
     }
@@ -196,9 +196,9 @@ public class PlayerConnectionListener implements Listener {
       Challenges.getInstance().getScoreboardManager().handleQuit(player);
       DatabaseHelper.clearCache(event.getPlayer().getUniqueId());
 
-      if (Challenges.getInstance().getWorldManager().isShutdownBecauseOfReset()) {
+      if (Challenges.getInstance().getWorldManager().isShutdownBecauseOfReset() || messages == JoinQuitMessages.NONE) {
         event.quitMessage(null);
-      } else if (messages) {
+      } else if (messages == JoinQuitMessages.CHALLENGES) {
         event.quitMessage(null);
         if (Challenges.getInstance().getPlayerManager().isVisible(player)) {
           MessageKey.of("server.quit").broadcast(Prefix.CHALLENGES, player);

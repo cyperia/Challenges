@@ -67,8 +67,8 @@ public class TimerCountdownMenuGenerator extends AbstractTimeUnitMenuGenerator {
 
   @NotNull
   @Override
-  public LocalizableMessage getMenuName() {
-    return createSubMenuTitle(super.getMenuName(), MessageKey.of("menu.timer.countdown.menu"));
+  public LocalizableMessage getMenuSubtitle() {
+    return MessageKey.of("menu.timer.countdown.menu");
   }
 
   @ScheduledTask(ticks = 20, timerPolicy = TimerPolicy.COUNTDOWN, worldPolicy = ExtraWorldPolicy.ALWAYS)

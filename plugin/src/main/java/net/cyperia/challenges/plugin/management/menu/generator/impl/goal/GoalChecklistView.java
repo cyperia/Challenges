@@ -1,7 +1,7 @@
 package net.cyperia.challenges.plugin.management.menu.generator.impl.goal;
 
-import net.cyperia.challenges.plugin.challenges.type.ChecklistGoal.ChecklistCategory;
-import net.cyperia.challenges.plugin.challenges.type.ChecklistGoal.ChecklistEntry;
+import net.cyperia.challenges.plugin.challenges.type.Checklist.ChecklistCategory;
+import net.cyperia.challenges.plugin.challenges.type.Checklist.ChecklistEntry;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * @param category index into the goal's checklist categories, {@link #ALL_CATEGORIES} to show every entry
@@ -40,8 +41,14 @@ record GoalChecklistView(@NotNull Filter filter, @NotNull Sort sort, boolean des
 
   // A category the goal no longer has, like after switching goals, shows everything
   @NotNull
-  List<ChecklistEntry> select(@NotNull List<ChecklistEntry> all, @NotNull List<ChecklistCategory> categories) {
-    return category >= 0 && category < categories.size() ? categories.get(category).entries() : all;
+  List<ChecklistEntry> select(@NotNull Supplier<List<ChecklistEntry>> all, @NotNull List<ChecklistCategory> categories) {
+    return category >= 0 && category < categories.size() ? categories.get(category).entries() : all.get();
+  }
+
+  // The whole checklist of a goal that splits it into categories, without building it a second time
+  @NotNull
+  static List<ChecklistEntry> allOf(@NotNull List<ChecklistCategory> categories) {
+    return categories.stream().flatMap(category -> category.entries().stream()).toList();
   }
 
   @NotNull

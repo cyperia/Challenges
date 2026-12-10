@@ -1,5 +1,6 @@
 package net.cyperia.challenges.plugin.spigot.command;
 
+import net.cyperia.challenges.plugin.utils.misc.BlockUtils;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.cyperia.challenges.plugin.Challenges;
 import net.cyperia.challenges.plugin.content.i18n.MessageKey;
@@ -62,7 +63,7 @@ public class VillageCommand implements ChallengeCommand {
   private static void teleportTo(@NotNull Player player, @NotNull Location village) {
     World world = village.getWorld();
     world.getChunkAtAsync(village).thenAccept(chunk -> Regions.at(Challenges.getInstance(), village, () -> {
-      Location target = world.getHighestBlockAt(village).getLocation().add(0.5, 1, 0.5);
+      Location target = BlockUtils.getNearestSafeSurface(village);
       Regions.later(Challenges.getInstance(), player, () -> player.teleportAsync(target).thenAccept(success -> {
         SoundSample.TELEPORT.play(player);
         MessageKey.of("command.village.done").send(player, Prefix.CHALLENGES);

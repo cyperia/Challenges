@@ -8,6 +8,7 @@ import net.cyperia.challenges.plugin.challenges.type.abstraction.Setting;
 import net.cyperia.challenges.plugin.management.server.ChallengeEndCause;
 import net.cyperia.challenges.plugin.utils.misc.ParticleUtils;
 import net.cyperia.commons.bukkit.utils.animation.SoundSample;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -22,6 +23,15 @@ import java.util.concurrent.ConcurrentHashMap;
 public class RespawnSetting extends Setting {
 
   private final Map<Player, Location> locationsBeforeRespawn = new ConcurrentHashMap<>();
+  // Only shown to players who join or respawn after a change, the client reads it from those packets
+  private final HardcoreHearts hardcoreHearts = Bukkit.getPluginManager().isPluginEnabled("ProtocolLib")
+    ? HardcoreHearts.register(plugin, () -> !isEnabled()) : null;
+
+  @Override
+  public void handleShutdown() {
+    super.handleShutdown();
+    if (hardcoreHearts != null) hardcoreHearts.unregister();
+  }
 
   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void onPlayerDeath(@NotNull PlayerDeathEvent event) {

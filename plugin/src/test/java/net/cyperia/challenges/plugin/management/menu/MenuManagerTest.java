@@ -4,6 +4,10 @@ import net.cyperia.challenges.plugin.permission.ChallengesPermissions;
 import org.bukkit.permissions.Permissible;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -26,4 +30,14 @@ class MenuManagerTest {
     assertTrue(MenuManager.maySettingsChange(true, with));
   }
 
+
+  @Test
+  void lockedMenusAreMatchedByLowercaseKey() {
+    assertEquals(Set.of("challenges", "goal"), MenuManager.lockedMenus(List.of(" Challenges ", "GOAL", "goal")));
+  }
+
+  @Test
+  void noLockedMenusLockNothing() {
+    assertEquals(Set.of(), MenuManager.lockedMenus(List.of()));
+  }
 }

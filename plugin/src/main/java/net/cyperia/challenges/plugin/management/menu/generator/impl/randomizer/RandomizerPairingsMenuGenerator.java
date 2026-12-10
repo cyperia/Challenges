@@ -20,11 +20,11 @@ public class RandomizerPairingsMenuGenerator extends MultiPageSelectMenuGenerato
   private static final int SIZE = 6 * 9;
   private static final int[] SLOTS = calcSlots(4, 7, SIZE);
 
-  private final Object title;
+  private final LocalizableMessage subtitle;
 
-  public RandomizerPairingsMenuGenerator(@NotNull Object title, @NotNull Entry[] entries) {
+  public RandomizerPairingsMenuGenerator(@NotNull LocalizableMessage subtitle, @NotNull Entry[] entries) {
     super(entries);
-    this.title = title;
+    this.subtitle = subtitle;
   }
 
   @NotNull
@@ -36,7 +36,13 @@ public class RandomizerPairingsMenuGenerator extends MultiPageSelectMenuGenerato
   @NotNull
   @Override
   public LocalizableMessage getMenuName() {
-    return createSubMenuTitle(SettingCategory.of("randomizer").getMenuName(), title);
+    return SettingCategory.of("randomizer").getMenuName();
+  }
+
+  @NotNull
+  @Override
+  public LocalizableMessage getMenuSubtitle() {
+    return subtitle;
   }
 
   @Override

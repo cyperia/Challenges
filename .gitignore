@@ -19,3 +19,7 @@
 
 # Gradle wrapper jar must be tracked
 !gradle/wrapper/gradle-wrapper.jar
+
+# Python
+__pycache__/
+.pytest_cache/

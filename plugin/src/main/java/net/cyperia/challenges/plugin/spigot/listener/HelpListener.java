@@ -40,6 +40,8 @@ public class HelpListener implements Listener {
   public static void sendPluginInfo(@NotNull CommandSender sender) {
     sendPluginSummary(sender);
     boolean german = isGerman(sender);
+    send(sender, (german ? "Lizenz: " : "License: ") + link(german, "github.com/cyperia/Challenges/blob/main/LICENSE", "AGPL-3.0")
+      + (german ? ", ohne Gewährleistung" : ", without any warranty"));
     send(sender, (german ? "Quellcode: " : "Source: ") + link(german, "github.com/cyperia/Challenges"));
     send(sender, "Download: " + link(german, "spigotmc.org/resources/80548", "SpigotMC")
       + " <dark_gray>•</dark_gray> " + link(german, "modrinth.com/plugin/challengesplugin", "Modrinth"));
@@ -53,8 +55,6 @@ public class HelpListener implements Listener {
     send(sender, (german ? "Entwickelt von " : "Made by ") + link(german, "cyperia.net")
       + " <dark_gray>(</dark_gray>" + link(german, "domiirl.svrt.dev", "DomiIRL")
       + " & " + link(german, "github.com/anweisen", "anweisen") + "<dark_gray>)</dark_gray>");
-    send(sender, (german ? "Lizenz: " : "License: ") + link(german, "github.com/cyperia/Challenges/blob/main/LICENSE", "AGPL-3.0")
-      + (german ? ", ohne Gewährleistung" : ", without any warranty"));
   }
 
   public static void sendFirstInstallWelcome(@NotNull CommandSender sender) {

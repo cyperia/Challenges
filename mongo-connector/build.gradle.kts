@@ -15,6 +15,11 @@ dependencies {
   implementation(project(":plugin"))
 
   annotationProcessor(libs.lombok)
+
+  testImplementation(platform(libs.junit.bom))
+  testImplementation(libs.junit.jupiter)
+  testRuntimeOnly(libs.junit.platform.launcher)
+  testRuntimeOnly(libs.spigot.api)
 }
 
 tasks {
@@ -37,8 +42,8 @@ tasks {
   build {
     dependsOn(shadowJar)
   }
+
+  test {
+    useJUnitPlatform()
+  }
 }
-
-
-
-

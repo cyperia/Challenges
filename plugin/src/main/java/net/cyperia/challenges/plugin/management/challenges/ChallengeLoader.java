@@ -17,12 +17,17 @@ import java.util.Objects;
 
 public final class ChallengeLoader extends ModuleChallengeLoader {
 
+  // Taken before any module extends the catalog: a module registers its entries itself, and registering the
+  // merged catalog again here would create every module challenge a second time (other plugins' classes resolve)
+  private final ChallengeCatalog ownCatalog;
+
   public ChallengeLoader() {
     super(Challenges.getInstance());
+    ownCatalog = Challenges.getInstance().getCatalog();
   }
 
   public void enable() {
-    register(Challenges.getInstance().getCatalog(), getClass().getClassLoader());
+    register(ownCatalog, getClass().getClassLoader());
   }
 
   // A module bundles a catalog of its own and registers the challenges in it with this, passing its class loader

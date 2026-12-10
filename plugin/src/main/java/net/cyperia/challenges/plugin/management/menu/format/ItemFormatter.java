@@ -69,7 +69,7 @@ public class ItemFormatter {
       preset = new ItemStack(Material.STRUCTURE_VOID);
     }
 
-    ItemBuilder item = new ItemBuilder(preset).hideAttributes();
+    ItemBuilder item = new ItemBuilder(preset).asDisplayItem();
 
     Component name = createName(locale);
     if (name != null) item.setName(name);

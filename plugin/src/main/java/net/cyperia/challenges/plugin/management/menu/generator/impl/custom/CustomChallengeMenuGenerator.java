@@ -90,7 +90,13 @@ public class CustomChallengeMenuGenerator extends SinglePageMenuGenerator implem
   @NotNull
   @Override
   public LocalizableMessage getMenuName() {
-    return createSubMenuTitle(MessageKey.of("menu.custom.menu-short"), MessageKey.of("menu.custom.edit.menu"));
+    return MessageKey.of("menu.custom.menu-short");
+  }
+
+  @NotNull
+  @Override
+  public LocalizableMessage getMenuSubtitle() {
+    return MessageKey.of("menu.custom.edit.menu");
   }
 
   @NotNull

@@ -1,0 +1,18 @@
+# A release pull request's description becomes the release notes, so it cannot pass while it has none
+
+name: release notes
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  notes:
+    if: startsWith(github.head_ref, 'release/')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/release/publish.py check-notes "$GITHUB_EVENT_PATH"

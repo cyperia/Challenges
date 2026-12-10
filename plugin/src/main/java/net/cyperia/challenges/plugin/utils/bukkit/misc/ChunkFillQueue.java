@@ -36,8 +36,9 @@ import java.util.function.ToIntFunction;
  * one tick task instead.
  * <p>
  * Several regions may drain at once. A fill is worked on by whichever thread owns its chunk: a drain
- * on another thread hands out slices to the chunk's region instead, each limited to a share of the
- * drain's time. Such a slice, and the fill's {@code done}, run on the chunk's thread. The queues are
+ * on another thread hands out slices to the chunk's region instead. The slices that land on one region
+ * thread within a tick share one drain's time between them. Such a slice, and the fill's {@code done},
+ * run on the chunk's thread. The queues are
  * only locked to take a fill out or put it back, never while blocks are placed.
  */
 public final class ChunkFillQueue {
@@ -51,6 +52,7 @@ public final class ChunkFillQueue {
   // Slices a single drain hands to other regions, so one call cannot flood the schedulers
   private static final int MAX_DISPATCHES = 8;
   private static final long MIN_SLICE_NANOS = 1_000_000;
+  private static final long TICK_NANOS = 50_000_000;
 
   /** Decides which thread works on a chunk. */
   interface Owner {
@@ -80,6 +82,8 @@ public final class ChunkFillQueue {
   private final Deque<Fill> urgent = new ArrayDeque<>();
   private final LinkedHashSet<Fill> queue = new LinkedHashSet<>();
   private final Set<Fill> inFlight = new HashSet<>();
+  // {start, nanos spent} of the tick the slices on this thread currently share
+  private final ThreadLocal<long[]> sliceWindow = ThreadLocal.withInitial(() -> new long[]{System.nanoTime() - TICK_NANOS, 0});
 
   public ChunkFillQueue() {
     this(SERVER);
@@ -164,8 +168,17 @@ public final class ChunkFillQueue {
    * {@code radius} chunk rings of a player runs to completion before a farther one starts.
    */
   public void drainUntil(long deadline, @NotNull ToIntFunction<Chunk> ring, int radius) {
-    Dispatch dispatch = new Dispatch(deadline);
-    if (!drainUrgent(deadline, dispatch)) return;
+    drainUntil(deadline, deadline, ring, radius);
+  }
+
+  /**
+   * Same as {@link #drainUntil(long, ToIntFunction, int)}, but the urgent deque may run until
+   * {@code urgentDeadline} and the background fills only until {@code deadline}.
+   */
+  public void drainUntil(long urgentDeadline, long deadline, @NotNull ToIntFunction<Chunk> ring, int radius) {
+    Dispatch dispatch = new Dispatch(urgentDeadline);
+    if (!drainUrgent(urgentDeadline, dispatch)) return;
+    dispatch.deadline = deadline;
 
     // Sorted near-first on a copy, so no lock is held for it. Taking the fills in that order runs every
     // fill within radius to completion before a farther one is reached; a farther fill that has not
@@ -319,8 +332,8 @@ public final class ChunkFillQueue {
   }
 
   // Hands a slice of the fill to the chunk's region, which puts the fill back at the front of its queue
-  // when the slice did not finish it. The slice stops after its share of the drain's remaining time. False
-  // once this drain has handed out as much as it may; the fill stays claimed then.
+  // when the slice did not finish it. The slice gets the drain's remaining time. False once this drain has
+  // handed out as much as it may; the fill stays claimed then.
   private boolean handOff(@NotNull Fill fill, int blocks, @NotNull Dispatch dispatch) {
     if (dispatch.count >= MAX_DISPATCHES) return false;
     dispatch.count++;
@@ -330,7 +343,13 @@ public final class ChunkFillQueue {
   }
 
   private void work(@NotNull Fill fill, int blocks, long timeBox) {
-    long end = timeBox == Long.MAX_VALUE ? Long.MAX_VALUE : System.nanoTime() + timeBox;
+    long[] window = sliceWindow.get();
+    long start = System.nanoTime();
+    if (start - window[0] >= TICK_NANOS) {
+      window[0] = start;
+      window[1] = 0;
+    }
+    long end = timeBox == Long.MAX_VALUE ? Long.MAX_VALUE : start + Math.max(0, timeBox - window[1]);
     boolean finished = true;
     if (!fill.cancelled && fill.chunk.isLoaded()) {
       finished = false;
@@ -342,6 +361,7 @@ public final class ChunkFillQueue {
       }
       if (!fill.chunk.isLoaded()) finished = true;
     }
+    if (timeBox != Long.MAX_VALUE) window[1] += System.nanoTime() - start;
 
     boolean runDone = finished && !fill.cancelled && fill.chunk.isLoaded();
     release(fill, finished ? Requeue.NO : Requeue.FRONT);
@@ -351,7 +371,7 @@ public final class ChunkFillQueue {
   // One drain's hand-outs: how many it made, and the time it has left to share between them
   private static final class Dispatch {
 
-    private final long deadline;
+    private long deadline;
     private int count;
 
     private Dispatch(long deadline) {
@@ -360,7 +380,7 @@ public final class ChunkFillQueue {
 
     private long timeBox() {
       if (deadline == Long.MAX_VALUE) return Long.MAX_VALUE;
-      return Math.max(MIN_SLICE_NANOS, (deadline - System.nanoTime()) / MAX_DISPATCHES);
+      return Math.max(MIN_SLICE_NANOS, deadline - System.nanoTime());
     }
 
   }

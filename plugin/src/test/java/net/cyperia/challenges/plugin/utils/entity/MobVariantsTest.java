@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MobVariantsTest {
@@ -90,6 +91,18 @@ class MobVariantsTest {
     for (EntityType type : EntityType.values()) {
       if (MobVariants.coversEveryMob(type)) assertTrue(variants.containsKey(type), type.name());
     }
+  }
+
+
+  @Test
+  void handednessCoversEveryZombieAndSkeleton() {
+    for (EntityType type : List.of(EntityType.ZOMBIE, EntityType.HUSK, EntityType.DROWNED, EntityType.SKELETON, EntityType.STRAY,
+      EntityType.WITHER_SKELETON, EntityType.BOGGED, EntityType.PARCHED)) {
+      List<String> ids = KillableMob.pool(List.of(type), true, true).stream().map(KillableMob::id).toList();
+      assertFalse(ids.contains(type.getKey().toString()), ids.toString());
+      assertTrue(ids.contains(type.getKey() + "[right-handed]") && ids.contains(type.getKey() + "[left-handed]"), ids.toString());
+    }
+    assertTrue(KillableMob.pool(List.of(EntityType.PILLAGER), true, true).stream().anyMatch(mob -> mob.id().equals("minecraft:pillager")));
   }
 
 }

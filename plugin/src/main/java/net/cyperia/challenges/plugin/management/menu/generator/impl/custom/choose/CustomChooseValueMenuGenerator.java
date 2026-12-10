@@ -25,22 +25,30 @@ public abstract class CustomChooseValueMenuGenerator extends MultiPageSelectMenu
   public static final int[] SLOTS = {10, 11, 12, 13}; // settings item at +9 each
   public static final int FINISH_SLOT = 31;
 
-  private final LocalizableMessage menuName;
+  private final LocalizableMessage title;
+  private final LocalizableMessage subtitle;
 
   @Getter
   private final Map<ValueSetting, String> settings;
 
-  protected CustomChooseValueMenuGenerator(@NotNull LocalizableMessage menuName, @NotNull Map<ValueSetting, String> settings) {
+  protected CustomChooseValueMenuGenerator(@NotNull LocalizableMessage title, @NotNull LocalizableMessage subtitle, @NotNull Map<ValueSetting, String> settings) {
     super(settings.keySet().toArray(new ValueSetting[0]));
     this.menuType = MenuType.CUSTOM;
-    this.menuName = menuName;
+    this.title = title;
+    this.subtitle = subtitle;
     this.settings = settings;
   }
 
   @NotNull
   @Override
   public LocalizableMessage getMenuName() {
-    return menuName;
+    return title;
+  }
+
+  @NotNull
+  @Override
+  public LocalizableMessage getMenuSubtitle() {
+    return subtitle;
   }
 
   public abstract void onSaveItemClick(@NotNull Player player);

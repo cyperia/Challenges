@@ -40,7 +40,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Consumer;
 
 /**
  * The one world border of a challenge round, the one /worldborder sets and every border challenge changes.
@@ -61,7 +60,10 @@ public final class BorderManager implements GamestateSaveable, Listener {
   public static final double MAX_SIZE = 59_999_968;
   private static final double START_SIZE = 1;
 
-  private final Map<World, WorldBorder> apiBorders = new ConcurrentHashMap<>();
+  // One border object per player, written only on that player's thread. A border bound to a player keeps a
+  // listener of theirs in a plain list that every write walks, so one object shared by players on different
+  // region threads gets listeners added while a write walks them and loses players for good.
+  private final Map<UUID, WorldBorder> borders = new ConcurrentHashMap<>();
   private final Map<World, Location> centers = new ConcurrentHashMap<>();
 
   // Players a challenge has given a border of their own. The shared border leaves them alone until it
@@ -159,7 +161,7 @@ public final class BorderManager implements GamestateSaveable, Listener {
 
   public void setCenter(@NotNull World world, @NotNull Location center) {
     centers.put(world, center.clone());
-    if (isActive()) updateBorder(world);
+    if (isActive()) refreshPlayersIn(world);
   }
 
   public void setDamage(double buffer, double perBlock) {
@@ -359,28 +361,59 @@ public final class BorderManager implements GamestateSaveable, Listener {
   }
 
   /**
-   * Gives a player the border of the world they are in, or the world's own border while there is none
-   * or the player left the game worlds behind.
-   * <p>
-   * Sending must not rewrite a border somebody else is already watching, or a join would cut short an
-   * animated resize for the whole world. It only writes one it has never written before: a world can
-   * join the game worlds long after the border went active - a world generator challenge swaps them -
-   * and would otherwise hand out the untouched 59,999,968 block default.
+   * Sends a player the whole border of the world they are in, or the world's own border while there is none
+   * or the player left the game worlds behind, even when they were shown it before: the client drops it on
+   * a respawn. Runs on the player's thread.
    */
   public void sendTo(@NotNull Player player) {
-    if (overrides.containsKey(player.getUniqueId())) {
-      bind(player);
+    WorldBorder override = overrides.get(player.getUniqueId());
+    if (override != null) {
+      player.setWorldBorder(override);
       return;
     }
 
     World world = player.getWorld();
-    if (!isActive() || !ChallengeAPI.getGameWorlds().contains(world)) {
+    if (!isShownBorder(world)) {
       resetFor(player);
       return;
     }
 
-    if (!hasBorder(world)) applyTo(world);
-    bind(player);
+    WorldBorder border = borders.computeIfAbsent(player.getUniqueId(), _ -> Bukkit.createWorldBorder());
+    applyTo(border, world);
+    player.setWorldBorder(border);
+  }
+
+  private boolean isShownBorder(@NotNull World world) {
+    return isActive() && ChallengeAPI.getGameWorlds().contains(world);
+  }
+
+  // Writes a change onto a player's border, which tells the client only what changed. Runs on the player's thread.
+  private void refresh(@NotNull Player player) {
+    if (overrides.containsKey(player.getUniqueId())) return;
+    WorldBorder border = borders.get(player.getUniqueId());
+    boolean bound = border != null && player.getWorldBorder() == border;
+    if (!isShownBorder(player.getWorld())) {
+      if (bound) resetFor(player);
+      return;
+    }
+    if (bound) {
+      applyTo(border, player.getWorld());
+    } else {
+      sendTo(player);
+    }
+  }
+
+  // Puts back a border something else replaced, on the player's thread. A player outside the game worlds or
+  // without a border is left with whatever another plugin gave them.
+  private void keepBound(@NotNull Player player) {
+    WorldBorder override = overrides.get(player.getUniqueId());
+    if (override != null) {
+      if (player.getWorldBorder() != override) player.setWorldBorder(override);
+      return;
+    }
+    if (!isShownBorder(player.getWorld())) return;
+    WorldBorder border = borders.get(player.getUniqueId());
+    if (border == null || player.getWorldBorder() != border) sendTo(player);
   }
 
   /**
@@ -405,13 +438,11 @@ public final class BorderManager implements GamestateSaveable, Listener {
   }
 
   /**
-   * Writes the border onto every game world over {@code seconds}, 0 for at once.
+   * Writes the border onto every player in a game world over {@code seconds}, 0 for at once.
    */
   public void update(long seconds) {
     startSlide(seconds);
-    for (World world : ChallengeAPI.getGameWorlds()) {
-      updateBorder(world);
-    }
+    Challenges.getInstance().getPlayerManager().forEachAudience(this::refresh);
     updateBossBar();
   }
 
@@ -433,23 +464,28 @@ public final class BorderManager implements GamestateSaveable, Listener {
   }
 
   // An override belongs to a session: the challenge that set it has no state on the other side of a
-  // relog, so a stale one would bind a returning player to a border nothing can lift.
+  // relog, so a stale one would bind a returning player to a border nothing can lift. The border object
+  // holds the listener of the player who left, so it goes with them.
   @EventHandler(priority = EventPriority.MONITOR)
   public void onQuit(@NotNull PlayerQuitEvent event) {
     overrides.remove(event.getPlayer().getUniqueId());
+    borders.remove(event.getPlayer().getUniqueId());
   }
 
   // A growing border without a center of its own sits on the world spawn, and the border players were
   // sent keeps the spawn it was written with.
   @EventHandler(priority = EventPriority.MONITOR)
   public void onSpawnChange(@NotNull SpawnChangeEvent event) {
-    if (!isGrowing() || centers.containsKey(event.getWorld()) || !hasBorder(event.getWorld())) return;
-    updateBorder(event.getWorld());
+    if (!isGrowing() || centers.containsKey(event.getWorld())) return;
+    refreshPlayersIn(event.getWorld());
   }
 
+  // A regionised server may send the new world's own border after the event, so it is sent again a tick later
   @EventHandler(priority = EventPriority.MONITOR)
   public void onWorldChange(@NotNull PlayerChangedWorldEvent event) {
-    sendTo(event.getPlayer());
+    Player player = event.getPlayer();
+    sendTo(player);
+    Regions.nextTick(Challenges.getInstance(), player, () -> sendTo(player));
   }
 
   @EventHandler(priority = EventPriority.MONITOR)
@@ -496,11 +532,15 @@ public final class BorderManager implements GamestateSaveable, Listener {
   // is put inside whatever the containment says.
   @ScheduledTask(ticks = 10, async = false, timerPolicy = TimerPolicy.ALWAYS)
   public void holdPlayers() {
-    if (!ChallengeAPI.isStarted() || containment == Containment.PUSH) {
-      containPlayers();
-      return;
-    }
-    Challenges.getInstance().getPlayerManager().forEachAudience(this::hurtOutside);
+    boolean push = !ChallengeAPI.isStarted() || containment == Containment.PUSH;
+    Challenges.getInstance().getPlayerManager().forEachAudience(player -> {
+      keepBound(player);
+      if (push) {
+        contain(player);
+      } else {
+        hurtOutside(player);
+      }
+    });
   }
 
   private void contain(@NotNull Player player) {
@@ -522,68 +562,32 @@ public final class BorderManager implements GamestateSaveable, Listener {
     return !player.isDead() && !AbstractChallenge.ignorePlayer(player);
   }
 
-  private void updateBorder(@NotNull World world) {
-    if (!isActive()) {
-      forEachPlayerIn(world, this::resetFor);
-      return;
-    }
-
-    // apply once for the whole world: re-applying per player would overwrite the animated transition
-    // with an instant resize before anyone is told about it
-    applyTo(world);
-    forEachPlayerIn(world, this::bind);
-  }
-
-  private void forEachPlayerIn(@NotNull World world, @NotNull Consumer<Player> action) {
+  private void refreshPlayersIn(@NotNull World world) {
     Challenges.getInstance().getPlayerManager().forEachAudience(player -> {
-      if (player.getWorld() == world) action.accept(player);
+      if (player.getWorld() == world) refresh(player);
     });
   }
 
   /**
-   * Points a player at this world's border object, leaving its current size and center alone.
+   * Writes the current size and center onto a player's border object. Written from where the slide is now,
+   * never from what the object held before: one that is new or was last written before a reset holds a
+   * size nobody is shown any more.
    */
-  private void bind(@NotNull Player player) {
-    WorldBorder override = overrides.get(player.getUniqueId());
-    if (override != null) {
-      // also the path that gives it back after a respawn, where the client drops whatever it was shown
-      player.setWorldBorder(override);
-      return;
-    }
-
-    player.setWorldBorder(apiBorder(player.getWorld()));
-  }
-
-  /**
-   * Writes the current size and center onto the world's border object, without sending it anywhere.
-   */
-  private void applyTo(@NotNull World world) {
-    WorldBorder border = apiBorder(world);
+  private void applyTo(@NotNull WorldBorder border, @NotNull World world) {
     Location center = getCenter(world);
     border.setCenter(center.getX(), center.getZ());
-    // Written from where the slide is now, never from what the border object held before: a border
-    // that is new or was last used before a reset holds a size nobody is shown any more.
     long now = System.currentTimeMillis();
     long remaining = slideEnd - now;
     border.setSize(drawnSize(now));
     if (remaining > 0) border.changeSize(getSize(world), Math.max(1, remaining / 50));
-    border.setWarningDistance(0);
-    border.setWarningTime(0);
+    if (border.getWarningDistance() != 0) border.setWarningDistance(0);
+    if (border.getWarningTime() != 0) border.setWarningTime(0);
   }
 
   private void resetFor(@NotNull Player player) {
     if (overrides.containsKey(player.getUniqueId())) return;
 
     player.setWorldBorder(null);
-  }
-
-  private boolean hasBorder(@NotNull World world) {
-    return apiBorders.containsKey(world);
-  }
-
-  @NotNull
-  private WorldBorder apiBorder(@NotNull World world) {
-    return apiBorders.computeIfAbsent(world, _ -> Bukkit.createWorldBorder());
   }
 
   /**

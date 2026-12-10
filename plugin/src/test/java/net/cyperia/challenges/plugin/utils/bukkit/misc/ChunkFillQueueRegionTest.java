@@ -103,7 +103,7 @@ class ChunkFillQueueRegionTest {
   }
 
   @Test
-  void handedOffSlice_stopsAfterItsShareOfTheDrainTime() {
+  void handedOffSlice_stopsAfterTheDrainTime() {
     Chunk chunk = chunk();
     int[] order = new int[1000];
     for (int i = 0; i < order.length; i++) order[i] = i;
@@ -124,6 +124,59 @@ class ChunkFillQueueRegionTest {
     assertFalse(log.contains("done"));
     queue.drainUntil(System.nanoTime() + 80_000_000L);
     assertEquals(1, regionTasks.size());
+  }
+
+  @Test
+  void handedOffSlice_getsTheWholeDrainTime() {
+    queue.submit(chunk(), 0, 0, mock(BlockData.class), block -> {
+      sleep(1, 0);
+      return true;
+    }, block -> false, () -> new int[30], false, () -> log.add("done"));
+
+    queue.drainUntil(System.nanoTime() + 200_000_000L);
+    regionTasks.poll().run();
+
+    assertTrue(log.contains("done"));
+  }
+
+  @Test
+  void slicesOnOneRegionThread_shareOneDrainTime() {
+    for (String tag : List.of("a", "b")) {
+      queue.submit(chunk(), 0, 0, mock(BlockData.class), block -> {
+        log.add(tag);
+        sleep(0, 300_000);
+        return true;
+      }, block -> false, () -> new int[1000], false, () -> {});
+    }
+
+    queue.drainUntil(System.nanoTime() + 10_000_000L);
+    regionTasks.poll().run();
+    regionTasks.poll().run();
+
+    assertTrue(log.size() < 100, "visited " + log.size());
+  }
+
+  @Test
+  void urgentSlice_runsPastTheBackgroundDeadline() {
+    queue.submit(chunk(), 0, 0, mock(BlockData.class), block -> {
+      log.add("cell");
+      sleep(0, 300_000);
+      return true;
+    }, block -> false, () -> new int[1000], true, () -> {});
+
+    long now = System.nanoTime();
+    queue.drainUntil(now + 80_000_000L, now + 10_000_000L, chunk -> 0, 0);
+    regionTasks.poll().run();
+
+    assertTrue(log.size() > 64, "visited " + log.size());
+  }
+
+  private static void sleep(long millis, int nanos) {
+    try {
+      Thread.sleep(millis, nanos);
+    } catch (InterruptedException ex) {
+      Thread.currentThread().interrupt();
+    }
   }
 
   private void submit(Chunk chunk, String tag, int cells, boolean urgent) {

@@ -48,6 +48,12 @@ public final class SoundSample {
       player.playSound(location, sound, volume, pitch);
     }
 
+    // Plays where the player is without reading their location, which on a regionised server only their own
+    // region may do
+    public void playOnSelf(@NotNull Player player) {
+      player.playSound(player, sound, volume, pitch);
+    }
+
   }
 
   private final List<SoundFrame> frames = new ArrayList<>();
@@ -86,7 +92,11 @@ public final class SoundSample {
   }
 
   public void broadcast() {
-    Bukkit.getOnlinePlayers().forEach(this::play);
+    for (Player player : Bukkit.getOnlinePlayers()) {
+      for (SoundFrame frame : frames) {
+        frame.playOnSelf(player);
+      }
+    }
   }
 
   public void broadcast(@NotNull Location location) {

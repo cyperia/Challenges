@@ -6,6 +6,7 @@ import net.cyperia.challenges.plugin.challenges.custom.settings.ChallengeExecuti
 import net.cyperia.challenges.plugin.challenges.custom.settings.action.PlayerTargetAction;
 import net.cyperia.challenges.plugin.challenges.type.helper.SubSettingsHelper;
 import net.cyperia.challenges.plugin.management.server.ChallengeEndCause;
+import net.cyperia.challenges.plugin.spigot.events.ChallengeEndEvent;
 import net.cyperia.commons.bukkit.utils.misc.Regions;
 import org.bukkit.entity.Player;
 
@@ -25,7 +26,7 @@ public class WinChallengeAction extends PlayerTargetAction {
   public void execute(ChallengeExecutionData executionData, Map<String, String[]> subActions) {
     super.execute(executionData, subActions);
     Regions.global(Challenges.getInstance(), () -> {
-      ChallengeAPI.endChallenge(ChallengeEndCause.GOAL_REACHED, () -> winner);
+      ChallengeAPI.endChallenge(ChallengeEndCause.GOAL_REACHED, () -> winner, ChallengeEndEvent.Source.CUSTOM_ACTION);
       winner.clear();
     });
   }

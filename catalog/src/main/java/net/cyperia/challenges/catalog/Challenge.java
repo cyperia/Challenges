@@ -10,6 +10,7 @@ import java.util.List;
 // a player without the permission sees the entry locked, or not at all when it is hidden
 public record Challenge(@NotNull String id, @NotNull List<String> fallbackIds, @NotNull String key, @NotNull String category,
                         @NotNull Icon icon, @NotNull Definition definition, @Nullable Pairing pairing, boolean excludeFromRandom,
+                        boolean excludeFromNews,
                         boolean featured, boolean registered, @NotNull Release release, @Nullable String permission,
                         boolean hidden) {
 

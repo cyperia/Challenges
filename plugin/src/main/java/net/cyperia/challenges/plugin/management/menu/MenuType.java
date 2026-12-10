@@ -112,6 +112,11 @@ public final class MenuType<T extends IMenuGenerator> implements SearchFindable,
   }
 
   @NotNull
+  public String getKey() {
+    return key;
+  }
+
+  @NotNull
   @Override
   public SearchCategory getCategory() {
     return SearchCategory.MENU_TYPE;

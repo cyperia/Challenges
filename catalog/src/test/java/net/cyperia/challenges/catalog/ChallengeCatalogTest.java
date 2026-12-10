@@ -123,6 +123,16 @@ class ChallengeCatalogTest {
   }
 
   @Test
+  void anEntryIsInTheNewsUnlessItSaysOtherwise(@TempDir Path dir) throws IOException {
+    ChallengeCatalog catalog = load(dir, """
+      {"challenges": [{"id": "a", "key": "a", "category": "c", "icon": "STONE", "class": "A", "excludeFromNews": true},
+        {"id": "b", "key": "b", "category": "c", "icon": "STONE", "class": "B"}]}
+      """);
+    assertTrue(catalog.challenge("a").orElseThrow().excludeFromNews());
+    assertFalse(catalog.challenge("b").orElseThrow().excludeFromNews());
+  }
+
+  @Test
   void anEntryWithoutPermissionIsOpenToEveryone() {
     Challenge cutClean = bundled.challenge("cutclean").orElseThrow();
     assertNull(cutClean.permission());

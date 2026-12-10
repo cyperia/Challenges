@@ -5,6 +5,7 @@ import net.cyperia.challenges.plugin.content.i18n.LocalizableMessage;
 import net.cyperia.challenges.plugin.content.loader.ContentLoader;
 import net.cyperia.challenges.plugin.management.scheduler.timer.TimerStatus;
 import net.cyperia.challenges.plugin.management.server.ChallengeEndCause;
+import net.cyperia.challenges.plugin.spigot.events.ChallengeEndEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -61,6 +62,10 @@ public final class ChallengeAPI {
     Challenges.getInstance().getChallengeTimer().resume();
   }
 
+  public static void resumeTimer(boolean playInGameEffects) {
+    Challenges.getInstance().getChallengeTimer().resume(playInGameEffects);
+  }
+
   public static void resetTimer() {
     Challenges.getInstance().getChallengeTimer().reset();
   }
@@ -71,6 +76,10 @@ public final class ChallengeAPI {
 
   public static void endChallenge(@NotNull ChallengeEndCause endCause, Supplier<List<Player>> winnerGetter) {
     Challenges.getInstance().getServerManager().endChallenge(endCause, winnerGetter);
+  }
+
+  public static void endChallenge(@NotNull ChallengeEndCause endCause, Supplier<List<Player>> winnerGetter, @NotNull ChallengeEndEvent.Source source) {
+    Challenges.getInstance().getServerManager().endChallenge(endCause, winnerGetter, source);
   }
 
 

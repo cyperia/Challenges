@@ -22,8 +22,8 @@ public class CategorisedListMenuGenerator extends ChallengeListMenuGenerator {
 
   @NotNull
   @Override
-  public LocalizableMessage getMenuName() {
-    return createSubMenuTitle(super.getMenuName(), category.getMenuName());
+  public LocalizableMessage getMenuSubtitle() {
+    return category.getMenuName();
   }
 
   @Override

@@ -47,6 +47,15 @@ public final class VariantIds {
     }
   }
 
+  /**
+   * The ids of {@code found} that undoing the find of {@code id} takes back: the id itself and every id covering it,
+   * which would otherwise hand it back on the next load.
+   */
+  @NotNull
+  public static List<String> undone(@NotNull Collection<String> found, @NotNull String id) {
+    return found.stream().filter(other -> other.equals(id) || covers(other, id)).toList();
+  }
+
   @NotNull
   private static Set<String> parts(@NotNull String id) {
     int variantStart = id.indexOf('[');

@@ -40,6 +40,7 @@ relative to.
 - `since`, `updated` mark the entry new or updated in the menu; `beta` leaves its class out of the
   public release, which shows the entry locked instead.
 - `excludeFromRandom` keeps the random challenge from picking it.
+- `excludeFromNews` keeps a new entry out of a listing outside the plugin that shows a player what is new.
 - `permission` locks the entry for a player without that permission: it shows locked and cannot be
   changed, and the random challenge never picks it. With `"hidden": true` such a player does not see it
   at all. This keeps an entry in the same build as everything else while only some players can use it,

@@ -32,6 +32,7 @@ import net.cyperia.challenges.plugin.spigot.command.*;
 import net.cyperia.challenges.plugin.spigot.command.WeatherCommand.Weather;
 import net.cyperia.challenges.plugin.spigot.listener.*;
 import net.cyperia.challenges.plugin.spigot.region.RespawnPortalAdapters;
+import net.cyperia.challenges.plugin.utils.entity.NaturalTraits;
 import net.cyperia.commons.bukkit.core.BukkitModule;
 import net.cyperia.commons.bukkit.utils.misc.Regions;
 import net.cyperia.commons.common.version.Version;
@@ -246,6 +247,7 @@ public final class Challenges extends BukkitModule {
       new HelpListener(),
       new GeneratorWorldsListener(),
       new ScoreboardUpdateListener(),
+      new NaturalTraits(),
       RespawnPortalAdapters.create()
     );
   }

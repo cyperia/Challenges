@@ -72,6 +72,8 @@ public final class ChallengesPermissions {
   public static final String COMMAND_SETPOSITION = COMMAND + "setposition";
   public static final String COMMAND_DELPOSITION = COMMAND + "delposition";
   public static final String COMMAND_GOAL_SKIP = COMMAND + "goal.skip";
+  /** Tick entries off or take finds back in the {@code /goal} menu. */
+  public static final String COMMAND_GOAL_EDIT = COMMAND + "goal.edit";
 
   // Player commands, granted to everybody by default
   public static final String COMMAND_GOAL = COMMAND + "goal";
@@ -83,6 +85,8 @@ public final class ChallengesPermissions {
   public static final String COMMAND_ENDERCHEST = COMMAND + "enderchest";
   public static final String COMMAND_OPENMISSINGITEMS = COMMAND + "openmissingitems";
   public static final String COMMAND_GUESS = COMMAND + "guess";
+  public static final String COMMAND_BLOCKS = COMMAND + "blocks";
+  public static final String COMMAND_BLOCKS_SKIP = COMMAND + "blocks.skip";
 
   private ChallengesPermissions() {
   }

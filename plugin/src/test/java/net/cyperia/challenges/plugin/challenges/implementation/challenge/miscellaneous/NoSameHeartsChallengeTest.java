@@ -2,8 +2,12 @@ package net.cyperia.challenges.plugin.challenges.implementation.challenge.miscel
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
+import java.util.UUID;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class NoSameHeartsChallengeTest {
 
@@ -28,6 +32,21 @@ class NoSameHeartsChallengeTest {
   @Test
   void theStartNeverKills() {
     assertEquals(1, NoSameHeartsChallenge.startHealth(20, 8));
+  }
+
+  @Test
+  void anotherPlayerWithTheSameHeartsIsFound() {
+    UUID self = UUID.randomUUID();
+    UUID other = UUID.randomUUID();
+
+    assertEquals(other, NoSameHeartsChallenge.sameHearts(self, 7, Map.of(self, 7, other, 7)));
+  }
+
+  @Test
+  void aPlayerNeverSharesHeartsWithThemselves() {
+    UUID self = UUID.randomUUID();
+
+    assertNull(NoSameHeartsChallenge.sameHearts(self, 7, Map.of(self, 7, UUID.randomUUID(), 8)));
   }
 
 }

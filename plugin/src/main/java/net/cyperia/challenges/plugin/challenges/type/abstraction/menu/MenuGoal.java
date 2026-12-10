@@ -34,6 +34,13 @@ public abstract class MenuGoal extends MenuSetting implements IGoal {
     return registerPoolToggle("mobEquipment", Material.IRON_SWORD, "mob-equipment", enabledByDefault, onChange);
   }
 
+  // Whether a bred mob counts for what it got from breeding, like being a baby or its coat; off, only where no wild
+  // mob has it, see NaturalTraits
+  @NotNull
+  protected final BooleanSubSetting registerBredMobsSetting() {
+    return registerPoolToggle("bredMobs", Material.WHEAT, "bred-mobs", true, () -> {});
+  }
+
   @NotNull
   private BooleanSubSetting registerPoolToggle(@NotNull String key, @NotNull Material icon, @NotNull String name,
                                                boolean enabledByDefault, @NotNull Runnable onChange) {

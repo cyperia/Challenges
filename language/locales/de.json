@@ -25,6 +25,7 @@
     "console": "<dark_red><b>Konsole</b></dark_red>",
     "strength": "Stärke",
     "radius": "Umkreis",
+    "length": "Länge",
     "damage": "Schaden",
     "max-health": "Maximale Leben",
     "everyone": "<dark_purple>Jeder</dark_purple>",
@@ -112,12 +113,6 @@
     }
   },
   "timer": {
-    "bar": {
-      "up": "{@format('*{0}*')}",
-      "down": "{@format('*{0}*')}",
-      "paused": "{@format('<gray>*Timer pausiert*</gray>')}",
-      "countdown": "{@format('<gray>Start in *{0}*</gray>')}"
-    },
     "messages": {
       "started": "<gray>Der Timer wurde <green>gestartet</green></gray>",
       "paused": "<gray>Der Timer wurde <red>pausiert</red></gray>",
@@ -144,6 +139,11 @@
         "<gray>Der Timer ist noch <red>pausiert</red></gray>",
         "<gray>Nutze <yellow>/timer resume </yellow>um ihn zu starten</gray>"
       ]
+    },
+    "style": {
+      "label": "<b>Challenge</b> <dark_gray>{@symbol.vertical}</dark_gray>",
+      "paused": "Timer pausiert",
+      "countdown": "<gray><!b>Start in</!b></gray> {0}"
     }
   },
   "menu": {
@@ -276,6 +276,12 @@
         "{0}",
         "<gray>Timer:</gray> <yellow>{1}</yellow>"
       ],
+      "edit": {
+        "tick": "Abhaken",
+        "undo": "Fund rückgängig machen",
+        "done": "<yellow>{0}</yellow> <gray>wurde von <yellow>{1}</yellow> abgehakt</gray>",
+        "undone": "<gray>Der Fund von</gray> <yellow>{0}</yellow> <gray>wurde von <yellow>{1}</yellow> rückgängig gemacht</gray>"
+      },
       "view": {
         "sort": {
           "default": "Sortierung: Standard",
@@ -463,6 +469,13 @@
     }
   },
   "category": {
+    "xxl": {
+      "menu": "XXL-Projekte",
+      "desc": [
+        "*Große Projekte*, die dich",
+        "*lange Runden* beschäftigen"
+      ]
+    },
     "generic": {
       "desc": {
         "most-points": [
@@ -706,7 +719,8 @@
     "respawn": {
       "name": "*Respawn*",
       "desc": [
-        "Wenn du *stirbst*, wirst du nicht zu einem *Zuschauer*"
+        "Wenn du *stirbst*, wirst du nicht zu einem *Zuschauer*",
+        "Ohne Respawn sind die Herzen im *Hardcore-Stil*"
       ]
     },
     "split-health": {
@@ -734,6 +748,14 @@
       "command-current": "<gray>Die derzeitige Sprache ist <yellow>{0}</yellow></gray>",
       "command-changing": "<gray>Die Sprache wird geändert...</gray>",
       "command-changed": "<gray>Die Sprache wurde auf <yellow>{0}</yellow> <dark_gray>(<yellow>{1}</yellow>)</dark_gray> gesetzt</gray>"
+    },
+    "no-paused-collision": {
+      "name": "*Kein Schubsen vor dem Start*",
+      "desc": [
+        "Spieler *schubsen* sich nicht,",
+        "solange der Timer *pausiert* ist"
+      ],
+      "*colorize*": "<red>{0}</red>"
     },
     "pregame-movement": {
       "name": "*Bewegen vor dem Start*",
@@ -826,6 +848,14 @@
       "desc": [
         "*Items* sind *unzerstörbar*"
       ]
+    },
+    "no-lava-near-players": {
+      "name": "*Keine Lava bei Spielern*",
+      "desc": [
+        "*Lava* lässt sich nicht in der",
+        "*Nähe* anderer *Spieler* ausschütten"
+      ],
+      "denied": "<gray>Hier ist ein anderer *Spieler* zu *nah*, um *Lava* auszuschütten</gray>"
     },
     "mob-griefing": {
       "name": "*Kein Mob-Griefing*",
@@ -1044,13 +1074,6 @@
       "desc": [
         "Wenn du eine *Pilzsuppe* benutzt,",
         "wirst du um *4 Herzen* geheilt"
-      ]
-    },
-    "hardcore-hearts": {
-      "name": "*Hardcore Herzen*",
-      "desc": [
-        "Die *Herzen* werden im *Hardcore-Stil* angezeigt",
-        "Um die Änderung zu sehen, *musst* du *rejoinen*"
       ]
     },
     "random-challenge": {
@@ -1624,6 +1647,26 @@
       ],
       "bossbar": "{@bossbar.format-arg('<white>Eisboden</white>', '{0}')}"
     },
+    "block-mob-drops": {
+      "name": "*Block = Mob-Drops*",
+      "desc": [
+        "Nur *gefundene Blöcke* droppen etwas,",
+        "und zwar die Drops eines *zufälligen Mobs*.",
+        "Die *Bossbar* zeigt den nächsten Block"
+      ],
+      "bossbar": "{@bossbar.format-arg('Finde <yellow>{0}</yellow>', '<green>{1}</green> <dark_gray>/</dark_gray> <yellow>{2}</yellow>')}",
+      "bossbar-loading": "{@bossbar.format('Blöcke werden geladen..')}",
+      "bossbar-done": "{@bossbar.format('Alle erreichbaren Blöcke sind gefunden')}",
+      "next": "<gray>Nächster Block:</gray> <yellow>{0}</yellow>",
+      "found": "<yellow>{0}</yellow> <gray>hat</gray> <yellow>{1}</yellow> <gray>gefunden. Ab jetzt droppt er die Drops von:</gray> <yellow>{2}</yellow>",
+      "found-by": "Gefunden von <yellow>{0}</yellow>",
+      "menu-title": "Gefundene Blöcke",
+      "mob": "<gray>Mob:</gray> <yellow>{0}</yellow>",
+      "drops": "<gray>Drops:</gray>",
+      "drop": "<gray>-</gray> <yellow>{0}</yellow>",
+      "drops-none": "<gray>Drops:</gray> <yellow>nichts</yellow>",
+      "not-enabled": "{0} <gray>ist nicht aktiviert</gray>"
+    },
     "level-border": {
       "name": "*Level = Weltgrenze*",
       "desc": [
@@ -1685,6 +1728,21 @@
         "breit. Neben der *Linie* ist das *Void*"
       ]
     },
+    "nether-start": {
+      "name": "*Nether-Start*",
+      "desc": [
+        "Du *startest* im *Nether* und",
+        "*spawnst* nach dem Tod dort"
+      ]
+    },
+    "reach-overworld": {
+      "name": "*Oberwelt Erreichen*",
+      "desc": [
+        "Start auf den *äußeren End-Inseln*. Das",
+        "*Austrittsportal* führt in den *Nether*,",
+        "findet den Weg zurück in die *Oberwelt*"
+      ]
+    },
     "grid-world": {
       "name": "*Gitterwelt*",
       "desc": [
@@ -1692,6 +1750,40 @@
         "Stäben alle *5 Blöcke*. Rund *90 %* der",
         "Blöcke sind weg, *Spawner* und *Portale* bleiben"
       ]
+    },
+    "chunk-heights": {
+      "name": "*Chunks auf Zufallshöhe*",
+      "desc": [
+        "Jeder *Chunk* liegt zufällig *höher*",
+        "oder *tiefer* als seine Nachbarn,",
+        "manchmal mit riesigen *Klippen*"
+      ]
+    },
+    "chain": {
+      "name": "*{@menu}*",
+      "desc": [
+        "Alle Spieler hängen in einer *Reihe*",
+        "an einer *Kette* und ziehen sich",
+        "gegenseitig mit, auch beim *Absturz*.",
+        "Jeder *Schaden* macht die *Kette* kürzer"
+      ],
+      "menu": "Aneinandergekettet",
+      "sub": {
+        "length": {
+          "name": "*Länge*",
+          "desc": [
+            "Wie lang die *Kette*",
+            "zu Beginn ist"
+          ]
+        },
+        "shorten": {
+          "name": "*Kürzer bei Schaden*",
+          "desc": [
+            "Jeder *Schaden* macht",
+            "die *Kette* kürzer"
+          ]
+        }
+      }
     },
     "all-blocks-same": {
       "name": "*Alles ein Block*",
@@ -2941,6 +3033,15 @@
             "Jedes *Item*, jede *Rüstung* und",
             "jeder *Reiter* eines Mobs",
             "muss einzeln getötet werden"
+          ]
+        },
+        "bred-mobs": {
+          "name": "*Gezüchtete Mobs*",
+          "desc": [
+            "Auch *gezüchtete* Mobs zählen,",
+            "etwa Babys oder Fellfarben.",
+            "Ist es aus, nur Varianten,",
+            "die es wild nicht gibt"
           ]
         }
       },

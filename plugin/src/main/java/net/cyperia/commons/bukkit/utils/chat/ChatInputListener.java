@@ -15,7 +15,7 @@ public final class ChatInputListener implements Listener {
     ChatInputHandler.Holder.handlers.clear();
   }
 
-  @EventHandler(priority = EventPriority.LOW)
+  @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
   public void onChat(@NotNull AsyncChatEvent event) {
     ChatInputHandler handler = ChatInputHandler.remove(event.getPlayer());
     if (handler == null) return;

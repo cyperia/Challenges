@@ -7,15 +7,15 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Locale;
 
 /**
- * @implSpec The declaration order is the order clicks are listed in and preferred by
- * ({@link net.cyperia.challenges.plugin.management.menu.format.InteractionTooltips}), so a plain click
- * comes before the shift variant that does the same thing.
+ * @implSpec The declaration order is the order clicks are listed in
+ * ({@link net.cyperia.challenges.plugin.management.menu.format.InteractionTooltips}): each button with its
+ * shift variant right below it.
  */
 public enum MenuClickType {
 
   LEFT(false, false),
-  RIGHT(true, false),
   LEFT_SHIFT(false, true),
+  RIGHT(true, false),
   RIGHT_SHIFT(true, true);
 
   private final String messageKey;

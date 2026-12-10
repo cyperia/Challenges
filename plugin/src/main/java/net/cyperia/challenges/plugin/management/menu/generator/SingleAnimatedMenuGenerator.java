@@ -3,7 +3,6 @@ package net.cyperia.challenges.plugin.management.menu.generator;
 import lombok.RequiredArgsConstructor;
 import net.cyperia.challenges.plugin.Challenges;
 import net.cyperia.challenges.plugin.content.i18n.LocalizableMessage;
-import net.cyperia.challenges.plugin.content.i18n.MessageKey;
 import net.cyperia.challenges.plugin.content.i18n.hook.LanguageProvider;
 import net.cyperia.commons.bukkit.utils.animation.AnimatedInventory;
 import net.cyperia.commons.bukkit.utils.menu.MenuPosition;
@@ -36,7 +35,7 @@ public abstract class SingleAnimatedMenuGenerator implements IMenuGenerator {
 
   @NotNull
   protected AnimatedInventory createEmptyInventory(@NotNull Locale locale) {
-    return new AnimatedInventory(MessageKey.of("menu.title-format").asComponent(locale, getMenuName()), getInventorySize(), MenuPosition.HOLDER);
+    return new AnimatedInventory(Challenges.getInstance().getMenuManager().renderTitle(locale, getMenuName(), null, getInventorySize() / 9, 0, 1), getInventorySize(), MenuPosition.HOLDER);
   }
 
   @NotNull

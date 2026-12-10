@@ -15,11 +15,11 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Raider;
 import org.bukkit.entity.Shearable;
 import org.bukkit.entity.Snowman;
-import org.bukkit.inventory.EntityEquipment;
-import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.EquipmentSlot;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -28,8 +28,13 @@ import java.util.function.Supplier;
 /**
  * One property a mob has to have to count as a {@link KillableMob}: the id is part of the mob's id, the label part of
  * its name, {@code null} for a property the name leaves out. Labels are made on demand, as messages need the plugin.
+ * {@code natural} is whether mobs have it without a player, see {@link NaturalTraits}.
  */
-public record MobTrait(@NotNull String id, @Nullable Supplier<?> label, @NotNull Predicate<Entity> test) {
+public record MobTrait(@NotNull String id, @Nullable Supplier<?> label, @NotNull Predicate<Entity> test, boolean natural) {
+
+  public MobTrait(@NotNull String id, @Nullable Supplier<?> label, @NotNull Predicate<Entity> test) {
+    this(id, label, test, true);
+  }
 
   private static final String KEY = "challenge.generic.mob-trait.";
 
@@ -56,6 +61,25 @@ public record MobTrait(@NotNull String id, @Nullable Supplier<?> label, @NotNull
   // What the mob holds, wears or rides with, as opposed to an attribute of the mob itself
   public boolean isEquipment() {
     return id.startsWith("holding=") || id.startsWith("off-hand=") || id.startsWith("armor=") || pairsWithAnotherMob();
+  }
+
+  // Only a player gives a mob this, so a variant with it counts however the mob came by it
+  @NotNull
+  public MobTrait byHandOnly() {
+    return new MobTrait(id, label, test, false);
+  }
+
+  // What a player changes at once: a dye changes the colour whichever it was
+  @NotNull
+  public String group() {
+    int separator = id.indexOf('=');
+    return separator < 0 ? id : id.substring(0, separator);
+  }
+
+  // What a bred mob gets from its parents or its birth; villagers take their profession on their own later
+  public boolean inherited() {
+    if (id.equals(BABY.id())) return true;
+    return id.contains("=") && !isEquipment() && !group().equals("profession");
   }
 
   @NotNull
@@ -94,13 +118,13 @@ public record MobTrait(@NotNull String id, @Nullable Supplier<?> label, @NotNull
   @NotNull
   public static MobTrait holding(@NotNull Material item) {
     return new MobTrait("holding=" + item.getKey().getKey(), () -> Component.translatable(item.getItemTranslationKey()),
-      entity -> equipment(entity) != null && equipment(entity).getItemInMainHand().getType() == item);
+      entity -> worn(entity, EquipmentSlot.HAND) == item);
   }
 
   @NotNull
   public static MobTrait offHand(@NotNull Material item) {
     return new MobTrait("off-hand=" + item.getKey().getKey(), () -> Component.translatable(item.getItemTranslationKey()),
-      entity -> equipment(entity) != null && equipment(entity).getItemInOffHand().getType() == item);
+      entity -> worn(entity, EquipmentSlot.OFF_HAND) == item);
   }
 
   /**
@@ -111,16 +135,13 @@ public record MobTrait(@NotNull String id, @Nullable Supplier<?> label, @NotNull
   @NotNull
   public static MobTrait armor(@NotNull String material) {
     String name = material.toLowerCase(Locale.ROOT);
-    return new MobTrait("armor=" + name, () -> MessageKey.of(KEY + "armor." + name), entity -> {
-      EntityEquipment equipment = equipment(entity);
-      if (equipment == null) return false;
-      return isPiece(equipment.getHelmet(), material, "HELMET") || isPiece(equipment.getChestplate(), material, "CHESTPLATE")
-        || isPiece(equipment.getLeggings(), material, "LEGGINGS") || isPiece(equipment.getBoots(), material, "BOOTS");
-    });
+    return new MobTrait("armor=" + name, () -> MessageKey.of(KEY + "armor." + name),
+      entity -> isPiece(worn(entity, EquipmentSlot.HEAD), material, "HELMET") || isPiece(worn(entity, EquipmentSlot.CHEST), material, "CHESTPLATE")
+        || isPiece(worn(entity, EquipmentSlot.LEGS), material, "LEGGINGS") || isPiece(worn(entity, EquipmentSlot.FEET), material, "BOOTS"));
   }
 
-  private static boolean isPiece(@Nullable ItemStack item, @NotNull String material, @NotNull String piece) {
-    return item != null && item.getType().name().equals(material + "_" + piece);
+  private static boolean isPiece(@Nullable Material item, @NotNull String material, @NotNull String piece) {
+    return item != null && item.name().equals(material + "_" + piece);
   }
 
   @NotNull
@@ -138,7 +159,8 @@ public record MobTrait(@NotNull String id, @Nullable Supplier<?> label, @NotNull
   @NotNull
   public static MobTrait riddenByCaptain(@NotNull EntityType rider) {
     return new MobTrait("ridden-by=" + rider.getKey().getKey() + "+captain", () -> MessageKey.of(KEY + "ridden-by-captain").withArgs(name(rider)),
-      entity -> entity.getPassengers().stream().anyMatch(passenger -> passenger.getType() == rider && RAID_CAPTAIN.test().test(passenger)));
+      entity -> entity.getPassengers().stream().anyMatch(passenger -> passenger.getType() == rider && RAID_CAPTAIN.test().test(passenger)
+        && !NaturalTraits.madeByHand(passenger, List.of(RAID_CAPTAIN), false)));
   }
 
   // By key: the effect constants need a running server, the variant list does not
@@ -161,9 +183,10 @@ public record MobTrait(@NotNull String id, @Nullable Supplier<?> label, @NotNull
     return Component.translatable(type.translationKey());
   }
 
+  // Only what the mob spawned with counts
   @Nullable
-  private static EntityEquipment equipment(@NotNull Entity entity) {
-    return entity instanceof LivingEntity living ? living.getEquipment() : null;
+  private static Material worn(@NotNull Entity entity, @NotNull EquipmentSlot slot) {
+    return entity instanceof LivingEntity living ? NaturalTraits.naturalEquipment(living).get(slot) : null;
   }
 
 }

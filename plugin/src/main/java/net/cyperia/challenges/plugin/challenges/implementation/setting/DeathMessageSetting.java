@@ -1,5 +1,6 @@
 package net.cyperia.challenges.plugin.challenges.implementation.setting;
 
+import io.papermc.paper.event.entity.TameableDeathMessageEvent;
 import net.cyperia.challenges.plugin.challenges.type.ValueUnit;
 import net.cyperia.challenges.plugin.challenges.type.abstraction.Modifier;
 import net.cyperia.challenges.plugin.challenges.type.helper.ChallengeHelper;
@@ -11,7 +12,7 @@ import net.cyperia.challenges.plugin.utils.item.DefaultItems;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -19,6 +20,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.Set;
@@ -60,27 +62,35 @@ public class DeathMessageSetting extends Modifier {
       return;
     }
 
-    Player player = event.getEntity();
+    announce(event.getEntity(), event.getEntity(), event.deathMessage());
+    event.deathMessage(null);
+  }
+
+  // Vanilla tells only the owner, without the prefix; a pet's death goes out like a player's instead.
+  @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
+  public void onPetDeath(@NotNull TameableDeathMessageEvent event) {
+    announce(event.getEntity(), event.getEntity().name(), event.deathMessage());
+    event.setCancelled(true);
+  }
+
+  private void announce(@NotNull LivingEntity entity, @NotNull Object name, @Nullable Component vanillaMessage) {
     switch (getValue()) {
       case ENABLED -> {
-        EntityDamageEvent cause = player.getLastDamageCause();
+        EntityDamageEvent cause = entity.getLastDamageCause();
         if (cause != null && cause.getCause() != DamageCause.CUSTOM) {
-          getChallengeMessageKey("message-cause").broadcast(Prefix.CHALLENGES, player, ArgumentFormat.DAMAGE_CAUSE.apply(cause));
+          getChallengeMessageKey("message-cause").broadcast(Prefix.CHALLENGES, name, ArgumentFormat.DAMAGE_CAUSE.apply(cause));
         } else {
-          getChallengeMessageKey("message").broadcast(Prefix.CHALLENGES, player);
+          getChallengeMessageKey("message").broadcast(Prefix.CHALLENGES, name);
         }
       }
       case VANILLA -> {
-        Component original = event.deathMessage();
-        if (original != null) {
+        if (vanillaMessage != null) {
           // the message is client side translated, so the same component goes out to everyone
-          Component message = ComponentRewriter.rewrite(original, ComponentPlayerNames.REWRITE).colorIfAbsent(NamedTextColor.GRAY);
+          Component message = ComponentRewriter.rewrite(vanillaMessage, ComponentPlayerNames.REWRITE).colorIfAbsent(NamedTextColor.GRAY);
           broadcastAudience(target -> target.sendMessage(Prefix.CHALLENGES.asComponent(target).append(message)));
         }
       }
     }
-
-    event.deathMessage(null);
   }
 
   public void hideMessagesOf(@NotNull Collection<UUID> players) {

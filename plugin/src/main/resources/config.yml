@@ -28,13 +28,27 @@ config-version: "3.0"
 # The warning in the console is always shown.
 unsupported-version-chat-warning: true
 
-# The colors of the timer in the action bar, a gradient from the first color to the last.
+# Looks up the newest release on Modrinth at startup and tells players with /challenges when there is one.
+update-check: true
+
+# The colors of the timer in the action bar: one color, or a gradient from the first color to the last.
 # Colors are hex codes (#5B3FE4) or names (gold).
 timer-colors:
   counting-up: ["#5B3FE4", "#8A3FCF"]
   counting-down: ["#55FFFF", "#0088CC"]
   paused: ["#FF5555", "#AA0000"]
   countdown: ["#FF5555", "#AA0000"]
+
+# How the timer writes the time, one pattern per size of the time. An empty pattern keeps the
+# language's own (01:05, 1:01:05, 1 day 01:01:05).
+# {d} {h} {m} {s} are days, hours, minutes and seconds, {hh} {mm} {ss} with a leading zero.
+# For example "{d}d {h}h {m}m {s}s" as days writes 1d 1h 1m 1s.
+timer-format:
+  seconds: ""
+  minutes: ""
+  hours: ""
+  day: ""
+  days: ""
 
 # Currently supported by default
 # - en (English)
@@ -48,7 +62,9 @@ language-online-update: false
 # How the timer-colors gradient moves through the action bar
 timer:
   gradient:
-    enabled: true
+    enabled: true # false shows each timer color's first color only
+    # false keeps the gradient still, so the action bar is only sent when the time changes, once a second
+    animated: true
     duration: 60 # duration of one gradient cycle in ticks (20 ticks = 1 second)
     direction: LTR # either 'LTR' (left to right) or 'RTL' (right to left)
 
@@ -80,9 +96,9 @@ custom-challenge-settings:
   # Commands MUST be in lowercase
   allowed-commands-to-execute: [ "give", "item", "fill", "setblock", "summon", "kill", "worldborder", "time", "weather", "teleport", "tp", "difficulty", "playsound", "xp" ]
 
-# Toggles join and quit messages
-# These can be edited in the corresponding language file
-join-quit-messages: true
+# Join and quit messages: challenges (the plugin's own, editable in the language file), none (no message at all)
+# or vanilla (left alone, for the vanilla message or another plugin's)
+join-quit-messages: challenges
 
 # Send players a permission info message when they join the server when noone with the permission 'challenges.command.challenges' has joined before
 permission-info: true
@@ -92,6 +108,7 @@ timer-is-paused-info: true
 
 # Whether to display new/updated challenges at the front of the setting menu
 # and whether to add a suffix to their name indicating their update.
+# new.in-front also puts updated challenges right behind the new ones.
 challenge-updates:
   new:
     in-front: true
@@ -108,6 +125,10 @@ play-paused-particles: true
 # If activated players need the permission "challenges.manage" to manage settings in the gui
 # The timer menu always checks the permission of the /timer subcommand a click does, like "challenges.command.timer.start"
 manage-settings-permission: false
+
+# Menus whose entries nobody can switch on or off, not even with "challenges.manage", e.g. [ "challenges" ]
+# for a server that must keep the challenges it was set up with. Keys: challenges, goal, settings
+locked-menus: [ ]
 
 # A dragon breath sound will be played when the timer is started
 enable-default-start-sounds: true

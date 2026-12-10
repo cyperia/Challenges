@@ -80,6 +80,12 @@ public final class HotbarManager implements Listener {
     refreshAll();
   }
 
+  /** The registered item with this id, built-ins included, so a plugin can wrap it. */
+  @Nullable
+  public HotbarItem getItem(@NotNull String id) {
+    return items.get(id);
+  }
+
   /**
    * @return every slot the layouts put this item into, empty if none references it
    */

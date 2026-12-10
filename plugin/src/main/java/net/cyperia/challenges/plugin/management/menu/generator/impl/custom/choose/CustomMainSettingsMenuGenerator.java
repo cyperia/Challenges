@@ -38,19 +38,13 @@ public class CustomMainSettingsMenuGenerator extends CustomChooseOptionMenuGener
                                          @NotNull String key, @NotNull LocalizableMessage baseTitle,
                                          @NotNull Map<String, ? extends SelectableKey> items,
                                          @NotNull Function<String, IChallengeSetting> instanceGetter) {
-    super(baseTitle, items);
+    super(MessageKey.of("menu.custom.menu-short"), baseTitle, items);
     this.parent = parent;
     this.type = type;
     this.baseTitle = baseTitle;
     this.key = key;
     this.instanceGetter = instanceGetter;
     this.subSettings = new HashMap<>();
-  }
-
-  @NotNull
-  @Override
-  public LocalizableMessage getMenuName() {
-    return createSubMenuTitle(MessageKey.of("menu.custom.menu-short"), baseTitle);
   }
 
   @Override

@@ -98,9 +98,13 @@ public class MainMenuGenerator extends SingleAnimatedMenuGenerator {
     ItemFormatter item = new ItemFormatter(menuType.getDisplayItemMaterial())
       .name(menuType.getName())
       .description(menuType.getDescription())
-      .suffixIfNewUpdated(menuType.getMenuGenerator(), viewer)
-      .tooltip(MenuClickType.LEFT, Interaction.OPEN);
+      .suffixIfNewUpdated(menuType.getMenuGenerator(), viewer);
 
+    if (Challenges.getInstance().getMenuManager().isMenuLocked(menuType)) {
+      return item.state(MessageKey.of("menu.restricted.state")).build(locale);
+    }
+
+    item.tooltip(MenuClickType.LEFT, Interaction.OPEN);
     ChallengesMenuGenerator generator = findChallengesGenerator(menuType);
     if (generator != null) {
       item.state(generator.formatInfo(MessageKey.of(menuType.getMessageKey() + ".state")));

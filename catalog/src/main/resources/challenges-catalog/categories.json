@@ -1,6 +1,12 @@
 {
   "categories": [
     {
+      "id": "xxl",
+      "menu": "challenges",
+      "priority": 0,
+      "icon": "BEACON"
+    },
+    {
       "id": "misc_challenge",
       "menu": "challenges",
       "priority": 99,

@@ -1,13 +1,11 @@
 package net.cyperia.challenges.plugin.management.scheduler.timer;
 
-import net.cyperia.challenges.plugin.content.i18n.MessageKey;
-import net.cyperia.commons.common.config.Document;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
+import java.util.function.Function;
 
 public final class TimerFormat {
 
@@ -53,20 +51,13 @@ public final class TimerFormat {
   // pre compiled formatting
   private final CompiledFormat secondsFormat, minutesFormat, hoursFormat, dayFormat, daysFormat;
 
-  public TimerFormat(@NotNull Document document) {
-    secondsFormat = compile(document.getString("seconds", ""));
-    minutesFormat = compile(document.getString("minutes", ""));
-    hoursFormat = compile(document.getString("hours", ""));
-    dayFormat = compile(document.getString("day", ""));
-    daysFormat = compile(document.getString("days", ""));
-  }
-
-  public TimerFormat(@NotNull MessageKey rootKey, @NotNull Locale locale) {
-    secondsFormat = compile(rootKey.getChildKey("seconds").localizeRawValueAsSingleLine(locale));
-    minutesFormat = compile(rootKey.getChildKey("minutes").localizeRawValueAsSingleLine(locale));
-    hoursFormat = compile(rootKey.getChildKey("hours").localizeRawValueAsSingleLine(locale));
-    dayFormat = compile(rootKey.getChildKey("day").localizeRawValueAsSingleLine(locale));
-    daysFormat = compile(rootKey.getChildKey("days").localizeRawValueAsSingleLine(locale));
+  /** @param patterns the pattern of a magnitude: seconds, minutes, hours, day or days */
+  public TimerFormat(@NotNull Function<String, String> patterns) {
+    secondsFormat = compile(patterns.apply("seconds"));
+    minutesFormat = compile(patterns.apply("minutes"));
+    hoursFormat = compile(patterns.apply("hours"));
+    dayFormat = compile(patterns.apply("day"));
+    daysFormat = compile(patterns.apply("days"));
   }
 
   private TimerFormat() {

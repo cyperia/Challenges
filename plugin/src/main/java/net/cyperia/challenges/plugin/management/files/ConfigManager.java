@@ -84,6 +84,7 @@ public final class ConfigManager {
     public final String ONLINE_UPDATE = "language-online-update";
 
     public final String TIMER_GRADIENT_ENABLED = "timer.gradient.enabled";
+    public final String TIMER_GRADIENT_ANIMATED = "timer.gradient.animated";
     public final String TIMER_GRADIENT_DURATION = "timer.gradient.duration";
     public final String TIMER_GRADIENT_DIRECTION = "timer.gradient.direction";
     public final String ENABLE_DEFAULT_START_SOUNDS = "enable-default-start-sounds";
@@ -95,6 +96,7 @@ public final class ConfigManager {
     public final String UPDATED_SUFFIX = "challenge-updates.updated.suffix";
     public final String UPDATED_IN_FRONT = "challenge-updates.updated.in-front";
     public final String MANAGE_SETTINGS_PERMISSION = "manage-settings-permission";
+    public final String LOCKED_MENUS = "locked-menus";
 
     public final String ANIMATE_MAIN_MENU = "animate-main-menu";
     public final String PAUSED_PARTICLES = "play-paused-particles";
@@ -119,7 +121,9 @@ public final class ConfigManager {
 
     public final String JOIN_QUIT_MESSAGES = "join-quit-messages";
     public final String UNSUPPORTED_VERSION_CHAT_WARNING = "unsupported-version-chat-warning";
+    public final String UPDATE_CHECK = "update-check";
     public final String TIMER_COLORS = "timer-colors";
+    public final String TIMER_FORMAT = "timer-format";
     public final String TIMER_IS_PAUSED_INFO = "timer-is-paused-info";
     public final String START_ON_FIRST_JOIN = "start-on-first-join";
     public final String PAUSE_ON_LAST_LEAVE = "pause-on-last-leave";

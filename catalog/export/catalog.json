@@ -1,6 +1,26 @@
 {
   "categories": [
     {
+      "id": "xxl",
+      "menu": "challenges",
+      "priority": 0,
+      "icon": {
+        "material": "BEACON"
+      },
+      "name": {
+        "en": "XXL Projects",
+        "de": "XXL-Projekte"
+      },
+      "description": {
+        "en": [
+          "Big projects that keep you busy for long rounds"
+        ],
+        "de": [
+          "Große Projekte, die dich lange Runden beschäftigen"
+        ]
+      }
+    },
+    {
       "id": "misc_challenge",
       "menu": "challenges",
       "priority": 99,
@@ -1852,10 +1872,10 @@
       },
       "description": {
         "en": [
-          "When you die, you won't be a spectator"
+          "When you die, you won't be a spectator Without it, hearts show in hardcore style"
         ],
         "de": [
-          "Wenn du stirbst, wirst du nicht zu einem Zuschauer"
+          "Wenn du stirbst, wirst du nicht zu einem Zuschauer Ohne Respawn sind die Herzen im Hardcore-Stil"
         ]
       },
       "styled": {
@@ -1880,6 +1900,15 @@
               },
               {
                 "text": "spectator",
+                "color": "#AA0000"
+              }
+            ],
+            [
+              {
+                "text": "Without it, hearts show in "
+              },
+              {
+                "text": "hardcore style",
                 "color": "#AA0000"
               }
             ]
@@ -1920,6 +1949,16 @@
                 "text": "spectator",
                 "color": "#AA0000"
               }
+            ],
+            [
+              {
+                "text": "Without it, hearts show in ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "hardcore style",
+                "color": "#AA0000"
+              }
             ]
           ]
         },
@@ -1944,6 +1983,15 @@
               },
               {
                 "text": "Zuschauer",
+                "color": "#AA0000"
+              }
+            ],
+            [
+              {
+                "text": "Ohne Respawn sind die Herzen im "
+              },
+              {
+                "text": "Hardcore-Stil",
                 "color": "#AA0000"
               }
             ]
@@ -1982,6 +2030,16 @@
               },
               {
                 "text": "Zuschauer",
+                "color": "#AA0000"
+              }
+            ],
+            [
+              {
+                "text": "Ohne Respawn sind die Herzen im ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Hardcore-Stil",
                 "color": "#AA0000"
               }
             ]
@@ -4739,6 +4797,184 @@
       }
     },
     {
+      "id": "nopausedcollision",
+      "category": "misc_settings",
+      "icon": {
+        "material": "LEAD"
+      },
+      "name": {
+        "en": "No Pushing Before Start",
+        "de": "Kein Schubsen vor dem Start"
+      },
+      "description": {
+        "en": [
+          "Players do not push each other while the timer is stopped"
+        ],
+        "de": [
+          "Spieler schubsen sich nicht, solange der Timer pausiert ist"
+        ]
+      },
+      "styled": {
+        "en": {
+          "name": [
+            {
+              "text": "No Pushing Before Start",
+              "color": "#FF5555"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Players "
+              },
+              {
+                "text": "do not push",
+                "color": "#FF5555"
+              },
+              {
+                "text": " each other"
+              }
+            ],
+            [
+              {
+                "text": "while the timer is "
+              },
+              {
+                "text": "stopped",
+                "color": "#FF5555"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "No Pushing Before Start",
+                "color": "#FF5555"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Players ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "do not push",
+                "color": "#FF5555"
+              },
+              {
+                "text": " each other",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "while the timer is ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "stopped",
+                "color": "#FF5555"
+              }
+            ]
+          ]
+        },
+        "de": {
+          "name": [
+            {
+              "text": "Kein Schubsen vor dem Start",
+              "color": "#FF5555"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Spieler "
+              },
+              {
+                "text": "schubsen",
+                "color": "#FF5555"
+              },
+              {
+                "text": " sich nicht,"
+              }
+            ],
+            [
+              {
+                "text": "solange der Timer "
+              },
+              {
+                "text": "pausiert",
+                "color": "#FF5555"
+              },
+              {
+                "text": " ist"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Kein Schubsen vor dem Start",
+                "color": "#FF5555"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Spieler ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "schubsen",
+                "color": "#FF5555"
+              },
+              {
+                "text": " sich nicht,",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "solange der Timer ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "pausiert",
+                "color": "#FF5555"
+              },
+              {
+                "text": " ist",
+                "color": "#AAAAAA"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
       "id": "keepinventory",
       "category": "misc_settings",
       "icon": {
@@ -5268,6 +5504,186 @@
               {
                 "text": "nichts zerstören",
                 "color": "#AA00AA"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "nolavanearplayers",
+      "category": "misc_settings",
+      "icon": {
+        "material": "LAVA_BUCKET"
+      },
+      "name": {
+        "en": "No Lava Near Players",
+        "de": "Keine Lava bei Spielern"
+      },
+      "description": {
+        "en": [
+          "Lava cannot be poured close to other players"
+        ],
+        "de": [
+          "Lava lässt sich nicht in der Nähe anderer Spieler ausschütten"
+        ]
+      },
+      "styled": {
+        "en": {
+          "name": [
+            {
+              "text": "No Lava Near Players",
+              "color": "#FFAA00"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Lava",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " cannot be poured"
+              }
+            ],
+            [
+              {
+                "text": "close",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " to other "
+              },
+              {
+                "text": "players",
+                "color": "#FFAA00"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "No Lava Near Players",
+                "color": "#FFAA00"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Lava",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " cannot be poured",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "close",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " to other ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "players",
+                "color": "#FFAA00"
+              }
+            ]
+          ]
+        },
+        "de": {
+          "name": [
+            {
+              "text": "Keine Lava bei Spielern",
+              "color": "#FFAA00"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Lava",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " lässt sich nicht in der"
+              }
+            ],
+            [
+              {
+                "text": "Nähe",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " anderer "
+              },
+              {
+                "text": "Spieler",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " ausschütten"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Keine Lava bei Spielern",
+                "color": "#FFAA00"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Lava",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " lässt sich nicht in der",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "Nähe",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " anderer ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Spieler",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " ausschütten",
+                "color": "#AAAAAA"
               }
             ]
           ]
@@ -5856,230 +6272,6 @@
               {
                 "text": "bekommen",
                 "color": "#FFFFFF"
-              }
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "hardcorehearts",
-      "category": "misc_settings",
-      "icon": {
-        "material": "RED_CANDLE"
-      },
-      "name": {
-        "en": "Hardcore Hearts",
-        "de": "Hardcore Herzen"
-      },
-      "description": {
-        "en": [
-          "The hearts are displayed in hardcore style To see the change, you must rejoin"
-        ],
-        "de": [
-          "Die Herzen werden im Hardcore-Stil angezeigt Um die Änderung zu sehen, musst du rejoinen"
-        ]
-      },
-      "styled": {
-        "en": {
-          "name": [
-            {
-              "text": "Hardcore Hearts",
-              "color": "#FF1313"
-            }
-          ],
-          "description": [
-            [
-              {
-                "text": "The "
-              },
-              {
-                "text": "hearts",
-                "color": "#FF1313"
-              },
-              {
-                "text": " are displayed in "
-              },
-              {
-                "text": "hardcore style",
-                "color": "#FF1313"
-              }
-            ],
-            [
-              {
-                "text": "To see the change, you "
-              },
-              {
-                "text": "must",
-                "color": "#FF1313"
-              },
-              {
-                "text": " "
-              },
-              {
-                "text": "rejoin",
-                "color": "#FF1313"
-              }
-            ]
-          ],
-          "tooltip": [
-            [
-              {
-                "text": "»",
-                "color": "#555555"
-              },
-              {
-                "text": " "
-              },
-              {
-                "text": "Hardcore Hearts",
-                "color": "#FF1313"
-              }
-            ],
-            [
-              {
-                "text": " "
-              }
-            ],
-            [
-              {
-                "text": "The ",
-                "color": "#AAAAAA"
-              },
-              {
-                "text": "hearts",
-                "color": "#FF1313"
-              },
-              {
-                "text": " are displayed in ",
-                "color": "#AAAAAA"
-              },
-              {
-                "text": "hardcore style",
-                "color": "#FF1313"
-              }
-            ],
-            [
-              {
-                "text": "To see the change, you ",
-                "color": "#AAAAAA"
-              },
-              {
-                "text": "must",
-                "color": "#FF1313"
-              },
-              {
-                "text": " ",
-                "color": "#AAAAAA"
-              },
-              {
-                "text": "rejoin",
-                "color": "#FF1313"
-              }
-            ]
-          ]
-        },
-        "de": {
-          "name": [
-            {
-              "text": "Hardcore Herzen",
-              "color": "#FF1313"
-            }
-          ],
-          "description": [
-            [
-              {
-                "text": "Die "
-              },
-              {
-                "text": "Herzen",
-                "color": "#FF1313"
-              },
-              {
-                "text": " werden im "
-              },
-              {
-                "text": "Hardcore-Stil",
-                "color": "#FF1313"
-              },
-              {
-                "text": " angezeigt"
-              }
-            ],
-            [
-              {
-                "text": "Um die Änderung zu sehen, "
-              },
-              {
-                "text": "musst",
-                "color": "#FF1313"
-              },
-              {
-                "text": " du "
-              },
-              {
-                "text": "rejoinen",
-                "color": "#FF1313"
-              }
-            ]
-          ],
-          "tooltip": [
-            [
-              {
-                "text": "»",
-                "color": "#555555"
-              },
-              {
-                "text": " "
-              },
-              {
-                "text": "Hardcore Herzen",
-                "color": "#FF1313"
-              }
-            ],
-            [
-              {
-                "text": " "
-              }
-            ],
-            [
-              {
-                "text": "Die ",
-                "color": "#AAAAAA"
-              },
-              {
-                "text": "Herzen",
-                "color": "#FF1313"
-              },
-              {
-                "text": " werden im ",
-                "color": "#AAAAAA"
-              },
-              {
-                "text": "Hardcore-Stil",
-                "color": "#FF1313"
-              },
-              {
-                "text": " angezeigt",
-                "color": "#AAAAAA"
-              }
-            ],
-            [
-              {
-                "text": "Um die Änderung zu sehen, ",
-                "color": "#AAAAAA"
-              },
-              {
-                "text": "musst",
-                "color": "#FF1313"
-              },
-              {
-                "text": " du ",
-                "color": "#AAAAAA"
-              },
-              {
-                "text": "rejoinen",
-                "color": "#FF1313"
               }
             ]
           ]
@@ -18431,8 +18623,246 @@
       }
     },
     {
+      "id": "blockmobdrops",
+      "category": "xxl",
+      "icon": {
+        "material": "SPAWNER"
+      },
+      "featured": true,
+      "name": {
+        "en": "Block = Mob Drops",
+        "de": "Block = Mob-Drops"
+      },
+      "description": {
+        "en": [
+          "Nothing drops except found blocks, and they drop the loot of a random mob. The bossbar shows the next block to find"
+        ],
+        "de": [
+          "Nur gefundene Blöcke droppen etwas, und zwar die Drops eines zufälligen Mobs. Die Bossbar zeigt den nächsten Block"
+        ]
+      },
+      "styled": {
+        "en": {
+          "name": [
+            {
+              "text": "Block = Mob Drops",
+              "color": "#FFB400"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Nothing drops except "
+              },
+              {
+                "text": "found blocks",
+                "color": "#FFB400"
+              },
+              {
+                "text": ","
+              }
+            ],
+            [
+              {
+                "text": "and they drop the loot of a "
+              },
+              {
+                "text": "random mob",
+                "color": "#FFB400"
+              },
+              {
+                "text": "."
+              }
+            ],
+            [
+              {
+                "text": "The "
+              },
+              {
+                "text": "bossbar",
+                "color": "#FFB400"
+              },
+              {
+                "text": " shows the next block to find"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Block = Mob Drops",
+                "color": "#FFB400"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Nothing drops except ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "found blocks",
+                "color": "#FFB400"
+              },
+              {
+                "text": ",",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "and they drop the loot of a ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "random mob",
+                "color": "#FFB400"
+              },
+              {
+                "text": ".",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "The ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "bossbar",
+                "color": "#FFB400"
+              },
+              {
+                "text": " shows the next block to find",
+                "color": "#AAAAAA"
+              }
+            ]
+          ]
+        },
+        "de": {
+          "name": [
+            {
+              "text": "Block = Mob-Drops",
+              "color": "#FFB400"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Nur "
+              },
+              {
+                "text": "gefundene Blöcke",
+                "color": "#FFB400"
+              },
+              {
+                "text": " droppen etwas,"
+              }
+            ],
+            [
+              {
+                "text": "und zwar die Drops eines "
+              },
+              {
+                "text": "zufälligen Mobs",
+                "color": "#FFB400"
+              },
+              {
+                "text": "."
+              }
+            ],
+            [
+              {
+                "text": "Die "
+              },
+              {
+                "text": "Bossbar",
+                "color": "#FFB400"
+              },
+              {
+                "text": " zeigt den nächsten Block"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Block = Mob-Drops",
+                "color": "#FFB400"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Nur ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "gefundene Blöcke",
+                "color": "#FFB400"
+              },
+              {
+                "text": " droppen etwas,",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "und zwar die Drops eines ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "zufälligen Mobs",
+                "color": "#FFB400"
+              },
+              {
+                "text": ".",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "Die ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Bossbar",
+                "color": "#FFB400"
+              },
+              {
+                "text": " zeigt den nächsten Block",
+                "color": "#AAAAAA"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
       "id": "levelborder",
-      "category": "world",
+      "category": "xxl",
       "icon": {
         "material": "ENCHANTING_TABLE"
       },
@@ -18637,7 +19067,7 @@
     },
     {
       "id": "levelblock",
-      "category": "world",
+      "category": "xxl",
       "icon": {
         "material": "EXPERIENCE_BOTTLE"
       },
@@ -18823,7 +19253,7 @@
     },
     {
       "id": "damageborder",
-      "category": "world",
+      "category": "xxl",
       "icon": {
         "material": "MAGENTA_GLAZED_TERRACOTTA"
       },
@@ -24775,6 +25205,550 @@
       }
     },
     {
+      "id": "chunkheights",
+      "category": "world_generator",
+      "icon": {
+        "material": "STONE_BRICK_STAIRS"
+      },
+      "name": {
+        "en": "Chunks at Random Heights",
+        "de": "Chunks auf Zufallshöhe"
+      },
+      "description": {
+        "en": [
+          "Every chunk sits randomly higher or lower than its neighbours, sometimes with huge cliffs"
+        ],
+        "de": [
+          "Jeder Chunk liegt zufällig höher oder tiefer als seine Nachbarn, manchmal mit riesigen Klippen"
+        ]
+      },
+      "styled": {
+        "en": {
+          "name": [
+            {
+              "text": "Chunks at Random Heights",
+              "color": "#55FF55"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Every "
+              },
+              {
+                "text": "chunk",
+                "color": "#55FF55"
+              },
+              {
+                "text": " sits randomly "
+              },
+              {
+                "text": "higher",
+                "color": "#55FF55"
+              }
+            ],
+            [
+              {
+                "text": "or "
+              },
+              {
+                "text": "lower",
+                "color": "#55FF55"
+              },
+              {
+                "text": " than its neighbours,"
+              }
+            ],
+            [
+              {
+                "text": "sometimes with huge "
+              },
+              {
+                "text": "cliffs",
+                "color": "#55FF55"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Chunks at Random Heights",
+                "color": "#55FF55"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Every ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "chunk",
+                "color": "#55FF55"
+              },
+              {
+                "text": " sits randomly ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "higher",
+                "color": "#55FF55"
+              }
+            ],
+            [
+              {
+                "text": "or ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "lower",
+                "color": "#55FF55"
+              },
+              {
+                "text": " than its neighbours,",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "sometimes with huge ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "cliffs",
+                "color": "#55FF55"
+              }
+            ]
+          ]
+        },
+        "de": {
+          "name": [
+            {
+              "text": "Chunks auf Zufallshöhe",
+              "color": "#55FF55"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Jeder "
+              },
+              {
+                "text": "Chunk",
+                "color": "#55FF55"
+              },
+              {
+                "text": " liegt zufällig "
+              },
+              {
+                "text": "höher",
+                "color": "#55FF55"
+              }
+            ],
+            [
+              {
+                "text": "oder "
+              },
+              {
+                "text": "tiefer",
+                "color": "#55FF55"
+              },
+              {
+                "text": " als seine Nachbarn,"
+              }
+            ],
+            [
+              {
+                "text": "manchmal mit riesigen "
+              },
+              {
+                "text": "Klippen",
+                "color": "#55FF55"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Chunks auf Zufallshöhe",
+                "color": "#55FF55"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Jeder ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Chunk",
+                "color": "#55FF55"
+              },
+              {
+                "text": " liegt zufällig ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "höher",
+                "color": "#55FF55"
+              }
+            ],
+            [
+              {
+                "text": "oder ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "tiefer",
+                "color": "#55FF55"
+              },
+              {
+                "text": " als seine Nachbarn,",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "manchmal mit riesigen ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Klippen",
+                "color": "#55FF55"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "chain",
+      "category": "movement",
+      "icon": {
+        "material": "LEAD"
+      },
+      "name": {
+        "en": "Chained Together",
+        "de": "Aneinandergekettet"
+      },
+      "description": {
+        "en": [
+          "Every player hangs in a row on one chain and drags the others along, even when somebody falls. Every bit of damage shortens the chain"
+        ],
+        "de": [
+          "Alle Spieler hängen in einer Reihe an einer Kette und ziehen sich gegenseitig mit, auch beim Absturz. Jeder Schaden macht die Kette kürzer"
+        ]
+      },
+      "styled": {
+        "en": {
+          "name": [
+            {
+              "text": "Chained Together",
+              "color": "#FFAA00"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Every player hangs in a "
+              },
+              {
+                "text": "row",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " on"
+              }
+            ],
+            [
+              {
+                "text": "one "
+              },
+              {
+                "text": "chain",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " and drags the others"
+              }
+            ],
+            [
+              {
+                "text": "along, even when somebody "
+              },
+              {
+                "text": "falls",
+                "color": "#FFAA00"
+              },
+              {
+                "text": "."
+              }
+            ],
+            [
+              {
+                "text": "Every bit of "
+              },
+              {
+                "text": "damage",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " shortens the "
+              },
+              {
+                "text": "chain",
+                "color": "#FFAA00"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Chained Together",
+                "color": "#FFAA00"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Every player hangs in a ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "row",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " on",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "one ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "chain",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " and drags the others",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "along, even when somebody ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "falls",
+                "color": "#FFAA00"
+              },
+              {
+                "text": ".",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "Every bit of ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "damage",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " shortens the ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "chain",
+                "color": "#FFAA00"
+              }
+            ]
+          ]
+        },
+        "de": {
+          "name": [
+            {
+              "text": "Aneinandergekettet",
+              "color": "#FFAA00"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Alle Spieler hängen in einer "
+              },
+              {
+                "text": "Reihe",
+                "color": "#FFAA00"
+              }
+            ],
+            [
+              {
+                "text": "an einer "
+              },
+              {
+                "text": "Kette",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " und ziehen sich"
+              }
+            ],
+            [
+              {
+                "text": "gegenseitig mit, auch beim "
+              },
+              {
+                "text": "Absturz",
+                "color": "#FFAA00"
+              },
+              {
+                "text": "."
+              }
+            ],
+            [
+              {
+                "text": "Jeder "
+              },
+              {
+                "text": "Schaden",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " macht die "
+              },
+              {
+                "text": "Kette",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " kürzer"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Aneinandergekettet",
+                "color": "#FFAA00"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Alle Spieler hängen in einer ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Reihe",
+                "color": "#FFAA00"
+              }
+            ],
+            [
+              {
+                "text": "an einer ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Kette",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " und ziehen sich",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "gegenseitig mit, auch beim ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Absturz",
+                "color": "#FFAA00"
+              },
+              {
+                "text": ".",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "Jeder ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Schaden",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " macht die ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Kette",
+                "color": "#FFAA00"
+              },
+              {
+                "text": " kürzer",
+                "color": "#AAAAAA"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
       "id": "loop",
       "category": "world",
       "icon": {
@@ -24932,6 +25906,207 @@
               {
                 "text": "schleicht",
                 "color": "#FFAA00"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "netherstart",
+      "category": "world",
+      "icon": {
+        "material": "NETHERRACK"
+      },
+      "name": {
+        "en": "Nether Start",
+        "de": "Nether-Start"
+      },
+      "description": {
+        "en": [
+          "You start in the nether and respawn there after dying"
+        ],
+        "de": [
+          "Du startest im Nether und spawnst nach dem Tod dort"
+        ]
+      },
+      "styled": {
+        "en": {
+          "name": [
+            {
+              "text": "Nether Start",
+              "color": "#FF5555"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "You "
+              },
+              {
+                "text": "start",
+                "color": "#FF5555"
+              },
+              {
+                "text": " in the "
+              },
+              {
+                "text": "nether",
+                "color": "#FF5555"
+              },
+              {
+                "text": " and"
+              }
+            ],
+            [
+              {
+                "text": "respawn",
+                "color": "#FF5555"
+              },
+              {
+                "text": " there after dying"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Nether Start",
+                "color": "#FF5555"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "You ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "start",
+                "color": "#FF5555"
+              },
+              {
+                "text": " in the ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "nether",
+                "color": "#FF5555"
+              },
+              {
+                "text": " and",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "respawn",
+                "color": "#FF5555"
+              },
+              {
+                "text": " there after dying",
+                "color": "#AAAAAA"
+              }
+            ]
+          ]
+        },
+        "de": {
+          "name": [
+            {
+              "text": "Nether-Start",
+              "color": "#FF5555"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Du "
+              },
+              {
+                "text": "startest",
+                "color": "#FF5555"
+              },
+              {
+                "text": " im "
+              },
+              {
+                "text": "Nether",
+                "color": "#FF5555"
+              },
+              {
+                "text": " und"
+              }
+            ],
+            [
+              {
+                "text": "spawnst",
+                "color": "#FF5555"
+              },
+              {
+                "text": " nach dem Tod dort"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Nether-Start",
+                "color": "#FF5555"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Du ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "startest",
+                "color": "#FF5555"
+              },
+              {
+                "text": " im ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Nether",
+                "color": "#FF5555"
+              },
+              {
+                "text": " und",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "spawnst",
+                "color": "#FF5555"
+              },
+              {
+                "text": " nach dem Tod dort",
+                "color": "#AAAAAA"
               }
             ]
           ]
@@ -27250,7 +28425,7 @@
     },
     {
       "id": "levelteleport",
-      "category": "movement",
+      "category": "xxl",
       "icon": {
         "material": "ENDER_PEARL"
       },
@@ -38857,6 +40032,245 @@
               {
                 "text": ", gewinnt",
                 "color": "#AAAAAA"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "reachoverworld",
+      "category": "misc_goal",
+      "icon": {
+        "material": "END_STONE"
+      },
+      "name": {
+        "en": "Reach the Overworld",
+        "de": "Oberwelt Erreichen"
+      },
+      "description": {
+        "en": [
+          "Start on the outer end islands. The exit portal leads into the nether, find your way back to the overworld"
+        ],
+        "de": [
+          "Start auf den äußeren End-Inseln. Das Austrittsportal führt in den Nether, findet den Weg zurück in die Oberwelt"
+        ]
+      },
+      "styled": {
+        "en": {
+          "name": [
+            {
+              "text": "Reach the Overworld",
+              "color": "#55FF55"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Start on the "
+              },
+              {
+                "text": "outer end islands",
+                "color": "#55FF55"
+              },
+              {
+                "text": ". The"
+              }
+            ],
+            [
+              {
+                "text": "exit portal",
+                "color": "#55FF55"
+              },
+              {
+                "text": " leads into the "
+              },
+              {
+                "text": "nether",
+                "color": "#55FF55"
+              },
+              {
+                "text": ","
+              }
+            ],
+            [
+              {
+                "text": "find your way back to the "
+              },
+              {
+                "text": "overworld",
+                "color": "#55FF55"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Reach the Overworld",
+                "color": "#55FF55"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Start on the ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "outer end islands",
+                "color": "#55FF55"
+              },
+              {
+                "text": ". The",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "exit portal",
+                "color": "#55FF55"
+              },
+              {
+                "text": " leads into the ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "nether",
+                "color": "#55FF55"
+              },
+              {
+                "text": ",",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "find your way back to the ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "overworld",
+                "color": "#55FF55"
+              }
+            ]
+          ]
+        },
+        "de": {
+          "name": [
+            {
+              "text": "Oberwelt Erreichen",
+              "color": "#55FF55"
+            }
+          ],
+          "description": [
+            [
+              {
+                "text": "Start auf den "
+              },
+              {
+                "text": "äußeren End-Inseln",
+                "color": "#55FF55"
+              },
+              {
+                "text": ". Das"
+              }
+            ],
+            [
+              {
+                "text": "Austrittsportal",
+                "color": "#55FF55"
+              },
+              {
+                "text": " führt in den "
+              },
+              {
+                "text": "Nether",
+                "color": "#55FF55"
+              },
+              {
+                "text": ","
+              }
+            ],
+            [
+              {
+                "text": "findet den Weg zurück in die "
+              },
+              {
+                "text": "Oberwelt",
+                "color": "#55FF55"
+              }
+            ]
+          ],
+          "tooltip": [
+            [
+              {
+                "text": "»",
+                "color": "#555555"
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "Oberwelt Erreichen",
+                "color": "#55FF55"
+              }
+            ],
+            [
+              {
+                "text": " "
+              }
+            ],
+            [
+              {
+                "text": "Start auf den ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "äußeren End-Inseln",
+                "color": "#55FF55"
+              },
+              {
+                "text": ". Das",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "Austrittsportal",
+                "color": "#55FF55"
+              },
+              {
+                "text": " führt in den ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Nether",
+                "color": "#55FF55"
+              },
+              {
+                "text": ",",
+                "color": "#AAAAAA"
+              }
+            ],
+            [
+              {
+                "text": "findet den Weg zurück in die ",
+                "color": "#AAAAAA"
+              },
+              {
+                "text": "Oberwelt",
+                "color": "#55FF55"
               }
             ]
           ]

@@ -16,7 +16,7 @@ import org.jetbrains.annotations.NotNull;
 public class DamageDisplaySetting extends Setting {
 
   public DamageDisplaySetting() {
-    super(true);
+    super(false);
   }
 
   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

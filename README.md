@@ -122,7 +122,7 @@ Gib ihr einen Namen, gerne mit `&`-Farben, und ein Anzeige-Item, und sie steht i
 
 ### 🇬🇧 English
 
-Not every rule has to make the game harder. Settings are grouped into Difficulty, Consequences, Utility, Messages, Players, Limitations, Items & Blocks and Damage: CutClean, Backpack, Keep Inventory, Shared Health, Max Health, Damage Multiplier, Timber, Soup Healing, 1.8 PvP, No Hit Delay, Player Glow, Locator Bar, Hardcore Hearts and plenty more are one click away. Items & Blocks and Damage let you take single items out of the game or turn off single damage causes.
+Not every rule has to make the game harder. Settings are grouped into Difficulty, Consequences, Utility, Messages, Players, Limitations, Items & Blocks and Damage: CutClean, Backpack, Keep Inventory, Shared Health, Max Health, Damage Multiplier, Timber, Soup Healing, 1.8 PvP, No Hit Delay, Player Glow, Locator Bar and plenty more are one click away. Items & Blocks and Damage let you take single items out of the game or turn off single damage causes.
 
 The timer counts up or down, runs a countdown in the boss bar, and can be paused, resumed or set from the menu or by command. Timer state, challenge state and your whole configuration survive restarts and crashes. The timer colors are yours to pick in `config.yml`.
 
@@ -130,7 +130,7 @@ Everything is saved in the plugin folder out of the box, with no setup. If you r
 
 ### 🇩🇪 Deutsch
 
-Nicht jede Regel muss das Spiel schwerer machen. Die Einstellungen sind in Schwierigkeit, Konsequenzen, Nützliches, Anzeigen, Spielerinteraktionen, Einschränkungen, Items & Blöcke und Schaden sortiert: CutClean, Rucksack, Keep Inventory, Geteilte Herzen, Maximale Herzen, Schadensmultiplikator, Timber, Suppen-Heilung, 1.8 PvP, Kein Hit-Delay, Playerglow, Ortungsleiste, Hardcore Herzen und viele weitere sind einen Klick entfernt. Unter Items & Blöcke und Schaden nimmst du einzelne Items aus dem Spiel oder schaltest einzelne Schadensarten ab.
+Nicht jede Regel muss das Spiel schwerer machen. Die Einstellungen sind in Schwierigkeit, Konsequenzen, Nützliches, Anzeigen, Spielerinteraktionen, Einschränkungen, Items & Blöcke und Schaden sortiert: CutClean, Rucksack, Keep Inventory, Geteilte Herzen, Maximale Herzen, Schadensmultiplikator, Timber, Suppen-Heilung, 1.8 PvP, Kein Hit-Delay, Playerglow, Ortungsleiste und viele weitere sind einen Klick entfernt. Unter Items & Blöcke und Schaden nimmst du einzelne Items aus dem Spiel oder schaltest einzelne Schadensarten ab.
 
 Der Timer zählt hoch oder runter, läuft als Countdown in der Bossbar und lässt sich über das Menü oder per Befehl pausieren, fortsetzen und setzen. Timer-Stand, Challenge-Status und die komplette Konfiguration überstehen Neustarts und Abstürze. Die Farben des Timers stellst du in der `config.yml` ein.
 

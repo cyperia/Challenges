@@ -53,7 +53,7 @@ public class ChallengeListMenuGenerator extends ChallengesMenuGenerator {
     newSuffix = config.getBoolean(ConfigManager.Keys.NEW_SUFFIX);
     updatedSuffix = config.getBoolean(ConfigManager.Keys.UPDATED_SUFFIX);
     displayNewInFront = config.getBoolean(ConfigManager.Keys.NEW_IN_FRONT);
-    displayUpdatedInFront = config.getBoolean(ConfigManager.Keys.UPDATED_IN_FRONT);
+    displayUpdatedInFront = displayNewInFront || config.getBoolean(ConfigManager.Keys.UPDATED_IN_FRONT);
   }
 
   @Override
@@ -136,7 +136,7 @@ public class ChallengeListMenuGenerator extends ChallengesMenuGenerator {
     List<IChallenge> challengesForPage = getChallengesForPage(viewer, page);
     for (int i = 0; i < challengesForPage.size(); i++) {
       IChallenge challenge = challengesForPage.get(i);
-      if (EntryAccess.isLocked(challenge, viewer)) {
+      if (Challenges.getInstance().getMenuManager().isLocked(challenge, viewer)) {
         setLockedChallengeItemsAt(challenge, inventory, i, locale);
       } else {
         setChallengeItemsAt(challenge, inventory, i, locale);

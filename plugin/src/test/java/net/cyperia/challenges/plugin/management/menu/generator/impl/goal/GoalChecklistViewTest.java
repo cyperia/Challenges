@@ -1,7 +1,7 @@
 package net.cyperia.challenges.plugin.management.menu.generator.impl.goal;
 
-import net.cyperia.challenges.plugin.challenges.type.ChecklistGoal.ChecklistCategory;
-import net.cyperia.challenges.plugin.challenges.type.ChecklistGoal.ChecklistEntry;
+import net.cyperia.challenges.plugin.challenges.type.Checklist.ChecklistCategory;
+import net.cyperia.challenges.plugin.challenges.type.Checklist.ChecklistEntry;
 import net.cyperia.challenges.plugin.content.i18n.LocalizableMessage;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
@@ -116,21 +116,35 @@ class GoalChecklistViewTest {
   void aCategoryShowsOnlyItsEntries() {
     GoalChecklistView view = GoalChecklistView.DEFAULT.toggleCategory(1);
 
-    assertEquals(List.of(EARLY_BY_BEN, SKIPPED), view.select(ENTRIES, CATEGORIES));
+    assertEquals(List.of(EARLY_BY_BEN, SKIPPED), view.select(() -> ENTRIES, CATEGORIES));
   }
 
   @Test
   void choosingTheShownCategoryAgainShowsEverything() {
     GoalChecklistView view = GoalChecklistView.DEFAULT.toggleCategory(1).toggleCategory(1);
 
-    assertEquals(ENTRIES, view.select(ENTRIES, CATEGORIES));
+    assertEquals(ENTRIES, view.select(() -> ENTRIES, CATEGORIES));
   }
 
   @Test
   void aCategoryTheGoalDoesNotHaveShowsEverything() {
     GoalChecklistView view = GoalChecklistView.DEFAULT.toggleCategory(1);
 
-    assertEquals(ENTRIES, view.select(ENTRIES, List.of()));
+    assertEquals(ENTRIES, view.select(() -> ENTRIES, List.of()));
+  }
+
+  @Test
+  void aShownCategoryNeverBuildsTheWholeChecklist() {
+    GoalChecklistView view = GoalChecklistView.DEFAULT.toggleCategory(0);
+
+    assertEquals(List.of(MISSING), view.select(() -> {
+      throw new AssertionError("built the whole checklist");
+    }, CATEGORIES));
+  }
+
+  @Test
+  void theWholeChecklistIsEveryCategoryInOrder() {
+    assertEquals(List.of(MISSING, EARLY_BY_BEN, SKIPPED), GoalChecklistView.allOf(CATEGORIES));
   }
 
 }

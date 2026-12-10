@@ -8,10 +8,11 @@ including one that is only run on a server that players interact with.
 
 1. Author attributions (section 7 b). Challenges shows its Appropriate Legal Notices to every player, in
 chat when they join a server and when they use the /help command. These notices name cyperia.net, DomiIRL
-and anweisen as the authors and name the license. They must be preserved and keep being shown in both
-places to every player, unchanged, legible and not hidden, whether through the program's own settings,
-its message or language files, other plugins, proxies or resource packs. Translating the text around
-them is allowed as long as the names and their meaning stay.
+and anweisen as the authors; on /help and on the first join after installing they also name the license.
+They must be preserved and keep being shown in both places to every player, unchanged, legible and not
+hidden, whether through the program's own settings, its message or language files, other plugins,
+proxies or resource packs. Translating the text around them is allowed as long as the names and their
+meaning stay.
 
 2. Modified versions (section 7 c). A modified version must be marked as modified in a reasonable way,
 in its notices as well, and must not be presented as the original version or as the work of cyperia.net.

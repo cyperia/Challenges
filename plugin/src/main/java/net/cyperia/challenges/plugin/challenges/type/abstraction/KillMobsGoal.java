@@ -5,6 +5,7 @@ import net.cyperia.challenges.plugin.Challenges;
 import net.cyperia.challenges.plugin.challenges.type.ChecklistGoal;
 import net.cyperia.challenges.plugin.content.i18n.MessageKey;
 import net.cyperia.challenges.plugin.management.server.ChallengeEndCause;
+import net.cyperia.challenges.plugin.spigot.events.CollectionFindEvent.Type;
 import net.cyperia.challenges.plugin.utils.entity.KillableMob;
 import net.cyperia.challenges.plugin.utils.misc.VariantIds;
 import net.cyperia.commons.common.config.Document;
@@ -41,6 +42,8 @@ public abstract class KillMobsGoal extends SharedCollectionGoal implements Check
   private final BooleanSubSetting mobAttributesSetting;
   @Nullable
   private final BooleanSubSetting mobEquipmentSetting;
+  @Nullable
+  private final BooleanSubSetting bredMobsSetting;
   private List<KillableMob> mobsToKill;
   private Map<EntityType, List<KillableMob>> mobsByType;
   private Map<String, KillableMob> mobsById;
@@ -62,6 +65,7 @@ public abstract class KillMobsGoal extends SharedCollectionGoal implements Check
     this.types = types;
     mobAttributesSetting = variantsSetting ? registerMobAttributesSetting(false, this::onMobVariantsChange) : null;
     mobEquipmentSetting = variantsSetting ? registerMobEquipmentSetting(false, this::onMobVariantsChange) : null;
+    bredMobsSetting = variantsSetting ? registerBredMobsSetting() : null;
     loadMobs();
     resetKills();
     reseed(ThreadLocalRandom.current().nextLong());
@@ -174,12 +178,12 @@ public abstract class KillMobsGoal extends SharedCollectionGoal implements Check
 
     KillableMob current = isRandomOrder() ? getCurrentTarget() : null;
     boolean found = false;
-    for (KillableMob mob : KillableMob.killed(entity, mobsByType)) {
+    for (KillableMob mob : KillableMob.killed(entity, mobsByType, bredMobsSetting == null || bredMobsSetting.getAsBoolean())) {
       if (isKilled(mob) || (isRandomOrder() && !mob.equals(current))) continue;
       killed.add(mob.id());
       if (killer != null) killers.put(mob.id(), killer.getUniqueId());
       killedAt.put(mob.id(), Challenges.getInstance().getChallengeTimer().getTime());
-      announceFind(FindType.MOB, mob.displayName(), killer);
+      announceFind(Type.MOB, mob.id(), mob.displayName(), mob.icon(), killer);
       found = true;
     }
     // A mob this goal does not ask for is kept as well, so it counts after switching to a goal that does
@@ -242,6 +246,29 @@ public abstract class KillMobsGoal extends SharedCollectionGoal implements Check
     return skipped.displayName();
   }
 
+  @Override
+  public boolean setDone(@NotNull String id, boolean done) {
+    KillableMob mob = mobsById.get(id);
+    if (mob == null || isKilled(mob) == done) return false;
+    if (done) {
+      killed.add(id);
+      killedAt.put(id, Challenges.getInstance().getChallengeTimer().getTime());
+    } else {
+      for (String kill : VariantIds.undone(killed, id)) {
+        killed.remove(kill);
+        killers.remove(kill);
+        killedAt.remove(kill);
+      }
+    }
+    bossbar.update();
+    updateRanking();
+    if (killedCount() == mobsToKill.size()) {
+      resetKills();
+      ChallengeAPI.endChallenge(ChallengeEndCause.GOAL_REACHED);
+    }
+    return true;
+  }
+
   @NotNull
   @Override
   protected Collection<UUID> getFinders() {
@@ -258,7 +285,7 @@ public abstract class KillMobsGoal extends SharedCollectionGoal implements Check
   public List<ChecklistEntry> getChecklist(@NotNull Player viewer) {
     return mobsToKill.stream()
       .map(mob -> new ChecklistEntry(mob.displayName(), mob.icon(), isKilled(mob),
-        Optional.ofNullable(killers.get(mob.id())).stream().toList(), killedAt.get(mob.id())))
+        Optional.ofNullable(killers.get(mob.id())).stream().toList(), killedAt.get(mob.id()), List.of(), mob.id()))
       .toList();
   }
 

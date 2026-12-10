@@ -1,6 +1,8 @@
 package net.cyperia.challenges.plugin.management.server;
 
+import net.cyperia.challenges.plugin.ChallengeAPI;
 import net.cyperia.challenges.plugin.Challenges;
+import net.cyperia.challenges.plugin.challenges.type.helper.StartDimensionHelper;
 import net.cyperia.challenges.plugin.utils.misc.BlockUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.GameRule;
@@ -112,6 +114,11 @@ public class GameWorldStorage {
   }
 
   private void moveOutOfFormerGameWorlds(@NotNull List<World> previousGameWorlds) {
+    // Before the first start everybody waits where the round starts, like at an End City for Reach the Overworld
+    if (ChallengeAPI.isFresh()) {
+      StartDimensionHelper.moveToStart(Challenges.getInstance().getPlayerManager().getAudience());
+      return;
+    }
     Challenges.getInstance().getPlayerManager().forEachAudience(player -> {
       World world = player.getWorld();
       if (!previousGameWorlds.contains(world) || gameWorlds.contains(world)) return;

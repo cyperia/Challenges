@@ -62,16 +62,16 @@ public record KillableMob(@NotNull EntityType type, @NotNull List<MobTrait> trai
    * killing the pillager on a ravager counts the ravager ridden by a pillager as well.
    */
   @NotNull
-  public static List<KillableMob> killed(@NotNull Entity dying, @NotNull Map<EntityType, List<KillableMob>> pool) {
+  public static List<KillableMob> killed(@NotNull Entity dying, @NotNull Map<EntityType, List<KillableMob>> pool, boolean bredCounts) {
     List<KillableMob> killed = new ArrayList<>();
     for (KillableMob mob : pool.getOrDefault(dying.getType(), List.of())) {
-      if (mob.matches(dying)) killed.add(mob);
+      if (mob.matches(dying, bredCounts)) killed.add(mob);
     }
     List<Entity> partners = new ArrayList<>(dying.getPassengers());
     if (dying.getVehicle() != null) partners.add(dying.getVehicle());
     for (Entity partner : partners) {
       for (KillableMob mob : pool.getOrDefault(partner.getType(), List.of())) {
-        if (mob.isPair() && mob.matches(partner)) killed.add(mob);
+        if (mob.isPair() && mob.matches(partner, bredCounts)) killed.add(mob);
       }
     }
     return killed;
@@ -81,12 +81,12 @@ public record KillableMob(@NotNull EntityType type, @NotNull List<MobTrait> trai
     return traits.stream().anyMatch(MobTrait::pairsWithAnotherMob);
   }
 
-  public boolean matches(@NotNull Entity entity) {
+  public boolean matches(@NotNull Entity entity, boolean bredCounts) {
     if (entity.getType() != type) return false;
     for (MobTrait trait : traits) {
       if (!trait.test().test(entity)) return false;
     }
-    return true;
+    return !NaturalTraits.madeByHand(entity, traits, bredCounts);
   }
 
   /**

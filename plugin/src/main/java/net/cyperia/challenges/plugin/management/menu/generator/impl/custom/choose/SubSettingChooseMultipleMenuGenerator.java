@@ -15,8 +15,9 @@ public class SubSettingChooseMultipleMenuGenerator extends CustomChooseMultipleO
   private final String key;
 
   public SubSettingChooseMultipleMenuGenerator(@NotNull String key, @NotNull IParentCustomGenerator parent,
-                                               @NotNull Map<String, ? extends SelectableKey> items, @NotNull LocalizableMessage title) {
-    super(title, items);
+                                               @NotNull Map<String, ? extends SelectableKey> items,
+                                               @NotNull LocalizableMessage title, @NotNull LocalizableMessage subtitle) {
+    super(title, subtitle, items);
     this.key = key;
     this.parent = parent;
   }

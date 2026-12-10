@@ -33,6 +33,7 @@ public final class ValueUnit {
     DAMAGE = health("challenge.settings-modifier-damage"),
     MAX_HEALTH = health("challenge.settings-modifier-max-health"),
     BLOCKS = quantity(amountOf("generic.block"), "challenge.settings-modifier-radius"),
+    LENGTH = quantity(amountOf("generic.block"), "challenge.settings-modifier-length"),
     CHUNKS = quantity(amountOf("generic.chunk"), "challenge.settings-modifier-radius"),
     SECONDS = time(DESC_TIME),
     MINUTES = SECONDS.scaled(60),

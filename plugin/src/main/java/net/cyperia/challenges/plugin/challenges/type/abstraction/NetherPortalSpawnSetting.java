@@ -83,14 +83,25 @@ public abstract class NetherPortalSpawnSetting extends OneEnabledSetting {
         return entry.getValue();
     }
 
-    Location target = findNearestStructurePart(structure.clone());
-    netherPortalsByOverworldPortals.put(overworldPortal, target);
-    return target;
+    return rememberPortal(netherPortalsByOverworldPortals, overworldPortal, findNearestStructurePart(structure.clone()));
 
   }
 
   @Nullable
   private Location getOverworldPortal(@NotNull Location netherPortal) {
+    return overworldPortalNear(netherPortalsByOverworldPortals, netherPortal);
+  }
+
+  @Nullable
+  static Location rememberPortal(@NotNull Map<Location, Location> netherPortalsByOverworldPortals,
+                                 @NotNull Location overworldPortal, @Nullable Location netherPortal) {
+    if (netherPortal != null) netherPortalsByOverworldPortals.put(overworldPortal, netherPortal);
+    return netherPortal;
+  }
+
+  @Nullable
+  static Location overworldPortalNear(@NotNull Map<Location, Location> netherPortalsByOverworldPortals,
+                                      @NotNull Location netherPortal) {
     for (Map.Entry<Location, Location> entry : netherPortalsByOverworldPortals.entrySet()) {
       if (netherPortal.distance(entry.getValue()) < 100)
         return entry.getKey();

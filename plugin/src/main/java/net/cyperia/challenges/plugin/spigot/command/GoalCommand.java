@@ -12,8 +12,6 @@ import net.cyperia.challenges.plugin.management.command.CommandInfo;
 import net.cyperia.challenges.plugin.management.command.CommandNodes;
 import net.cyperia.challenges.plugin.management.menu.generator.impl.goal.GoalChecklistMenuGenerator;
 import net.cyperia.challenges.plugin.permission.ChallengesPermissions;
-import net.cyperia.commons.bukkit.utils.animation.SoundSample;
-import net.cyperia.commons.bukkit.utils.misc.Regions;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -42,15 +40,7 @@ public class GoalCommand implements ChallengeCommand {
       return;
     }
 
-    GoalChecklistMenuGenerator menu = new GoalChecklistMenuGenerator(checklist, player);
-    // a finder's name may need a lookup to be shown properly, so the menu opens once those are done
-    Challenges.getInstance().getPlayerManager().getNameProvider().load(menu.getFinders())
-      .exceptionally(_ -> null)
-      .thenRun(() -> Regions.nextTick(Challenges.getInstance(), player, () -> {
-        if (!player.isOnline()) return;
-        SoundSample.PLOP.play(player);
-        menu.openMenu(player, 0);
-      }));
+    GoalChecklistMenuGenerator.open(checklist, player);
   }
 
   private static void skip(@NotNull CommandSender sender) {

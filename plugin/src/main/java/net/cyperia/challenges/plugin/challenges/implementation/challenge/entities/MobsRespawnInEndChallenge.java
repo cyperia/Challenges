@@ -4,6 +4,7 @@ import net.cyperia.challenges.plugin.ChallengeAPI;
 import net.cyperia.challenges.plugin.challenges.type.abstraction.Setting;
 import net.cyperia.challenges.plugin.challenges.type.helper.ChallengeHelper;
 import net.cyperia.challenges.plugin.spigot.events.EntityDeathByPlayerEvent;
+import net.cyperia.challenges.plugin.utils.misc.BlockUtils;
 import net.cyperia.commons.bukkit.utils.animation.SoundSample;
 import net.cyperia.commons.common.config.Document;
 import net.kyori.adventure.bossbar.BossBar;
@@ -61,7 +62,7 @@ public class MobsRespawnInEndChallenge extends Setting {
 
   private void spawnEntityInEnd(EntityType type, int count) {
     World world = ChallengeAPI.getGameWorld(World.Environment.THE_END);
-    Location spawnLocation = world.getHighestBlockAt(0, 0).getLocation().add(0.5, 1, 0.5);
+    Location spawnLocation = BlockUtils.getNearestSafeSurface(new Location(world, 0, 0, 0));
     for (int i = 0; i < count; i++) {
       Entity entity = world.spawnEntity(spawnLocation, type);
 

@@ -55,7 +55,7 @@ class EntryAccessTest {
 
   private static Challenge entry(String permission, boolean hidden) {
     return new Challenge("test", java.util.List.of(), "test", "misc_goal", new Icon("STONE", null),
-      new Definition.Implementation("Test", null), null, false, false, true, new Release(null, null, false), permission, hidden);
+      new Definition.Implementation("Test", null), null, false, false, false, true, new Release(null, null, false), permission, hidden);
   }
 
 }

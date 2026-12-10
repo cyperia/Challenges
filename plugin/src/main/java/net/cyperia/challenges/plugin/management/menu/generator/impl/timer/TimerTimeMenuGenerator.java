@@ -28,8 +28,8 @@ public class TimerTimeMenuGenerator extends AbstractTimeUnitMenuGenerator {
 
   @NotNull
   @Override
-  public LocalizableMessage getMenuName() {
-    return createSubMenuTitle(super.getMenuName(), MessageKey.of("menu.timer.time.menu"));
+  public LocalizableMessage getMenuSubtitle() {
+    return MessageKey.of("menu.timer.time.menu");
   }
 
   /**

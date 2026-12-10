@@ -1,6 +1,7 @@
 package net.cyperia.challenges.plugin.management.scheduler.timer;
 
 import lombok.Getter;
+import lombok.Setter;
 import net.cyperia.challenges.plugin.ChallengeAPI;
 import net.cyperia.challenges.plugin.Challenges;
 import net.cyperia.challenges.plugin.challenges.type.IGoal;
@@ -8,6 +9,8 @@ import net.cyperia.challenges.plugin.content.i18n.ArgumentFormat;
 import net.cyperia.challenges.plugin.content.i18n.LocalizableMessage;
 import net.cyperia.challenges.plugin.content.i18n.MessageKey;
 import net.cyperia.challenges.plugin.content.i18n.Prefix;
+import net.cyperia.challenges.plugin.content.i18n.TranslationManager;
+import net.cyperia.challenges.plugin.content.i18n.impl.format.ComponentFormatter;
 import net.cyperia.challenges.plugin.content.loader.LanguageLoader;
 import net.cyperia.challenges.plugin.management.files.ConfigManager;
 import net.cyperia.challenges.plugin.management.scheduler.policy.ExtraWorldPolicy;
@@ -16,7 +19,9 @@ import net.cyperia.challenges.plugin.management.scheduler.policy.TimerPolicy;
 import net.cyperia.challenges.plugin.management.scheduler.task.ScheduledTask;
 import net.cyperia.challenges.plugin.management.server.ChallengeEndCause;
 import net.cyperia.challenges.plugin.management.server.scoreboard.ChallengeActionBar;
+import net.cyperia.challenges.plugin.spigot.events.ChallengeEndEvent;
 import net.cyperia.commons.bukkit.utils.animation.SoundSample;
+import net.cyperia.commons.bukkit.utils.logging.Logger;
 import net.cyperia.commons.bukkit.utils.misc.Regions;
 import net.cyperia.commons.common.config.Document;
 import net.cyperia.commons.common.config.FileDocument;
@@ -27,17 +32,25 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 public final class ChallengeTimer {
 
   private final Map<Locale, TimerFormat> compiledFormats = new ConcurrentHashMap<>();
+  private final Map<Locale, TimerFormat> compiledUnitFormats = new ConcurrentHashMap<>();
+  private final Document configuredFormat;
+  private final Map<String, String> colors;
+  @Setter
+  @NotNull
+  private Function<Player, TimerStyle> styles = _ -> TimerStyle.DEFAULT;
 
   private final boolean specificStartSounds, defaultStartSound;
-  private final boolean gradientEnabled;
   private final boolean holdWhileEmpty;
   private final int gradientDuration;
   private final GradientDirection gradientDirection;
@@ -66,13 +79,18 @@ public final class ChallengeTimer {
     Document pluginConfig = Challenges.getInstance().getConfigDocument();
     specificStartSounds = pluginConfig.getBoolean(ConfigManager.Keys.ENABLE_SPECIFIC_START_SOUNDS);
     defaultStartSound = pluginConfig.getBoolean(ConfigManager.Keys.ENABLE_DEFAULT_START_SOUNDS);
-    gradientEnabled = pluginConfig.getBoolean(ConfigManager.Keys.TIMER_GRADIENT_ENABLED);
+    boolean gradientEnabled = pluginConfig.getBoolean(ConfigManager.Keys.TIMER_GRADIENT_ENABLED);
+    boolean gradientAnimated = pluginConfig.getBoolean(ConfigManager.Keys.TIMER_GRADIENT_ANIMATED, true);
     gradientDuration = pluginConfig.getInt(ConfigManager.Keys.TIMER_GRADIENT_DURATION);
     gradientDirection = pluginConfig.getEnum(ConfigManager.Keys.TIMER_GRADIENT_DIRECTION, GradientDirection.LTR);
     playPausedParticled = pluginConfig.getBoolean(ConfigManager.Keys.PAUSED_PARTICLES);
     holdWhileEmpty = pluginConfig.getBoolean(ConfigManager.Keys.PAUSE_ON_LAST_LEAVE);
+    Map<String, String> gradients = TimerColors.gradients(pluginConfig.getDocument(ConfigManager.Keys.TIMER_COLORS), Logger::warn);
+    colors = gradientEnabled ? gradients : TimerColors.solid(gradients);
+    configuredFormat = pluginConfig.getDocument(ConfigManager.Keys.TIMER_FORMAT);
 
-    if (gradientEnabled) {
+    // A gradient that stands still only changes with the text, which the default scheduler sends once a second
+    if (gradientEnabled && gradientAnimated) {
       setUpdateActionbarScheduler(new GradientActionBarUpdateScheduler());
     } else {
       setUpdateActionbarScheduler(new DefaultActionBarUpdateScheduler());
@@ -115,6 +133,7 @@ public final class ChallengeTimer {
 
   public void recompileFormats() {
     compiledFormats.clear();
+    compiledUnitFormats.clear();
     Locale language = Challenges.getInstance().getLoaderRegistry().findLoaderByClassOrThrow(LanguageLoader.class).getConfigLanguage();
     getOrCompileFormat(language);
   }
@@ -152,7 +171,18 @@ public final class ChallengeTimer {
 
   @NotNull
   private TimerFormat getOrCompileFormat(@NotNull Locale locale) {
-    return compiledFormats.computeIfAbsent(locale, forLocale -> new TimerFormat(MessageKey.empty("timer.time.format"), forLocale));
+    // A magnitude the config leaves empty is written as the language writes it
+    return compiledFormats.computeIfAbsent(locale, forLocale -> new TimerFormat(magnitude -> {
+      String configured = configuredFormat.getString(magnitude, "");
+      return configured.isEmpty() ? MessageKey.of("timer.time.format", magnitude).localizeRawValueAsSingleLine(forLocale) : configured;
+    }));
+  }
+
+  @NotNull
+  private TimerFormat getOrCompileFormat(@NotNull Locale locale, @NotNull TimerStyle style) {
+    if (!style.units()) return getOrCompileFormat(locale);
+    return compiledUnitFormats.computeIfAbsent(locale, forLocale ->
+      new TimerFormat(magnitude -> MessageKey.of("timer.time.units", magnitude).localizeRawValueAsSingleLine(forLocale)));
   }
 
   @ScheduledTask(ticks = 20, async = false, timerPolicy = TimerPolicy.COUNTDOWN, playerPolicy = PlayerCountPolicy.SOMEONE)
@@ -193,10 +223,14 @@ public final class ChallengeTimer {
   }
 
   private void handleHitZero() {
-    ChallengeAPI.endChallenge(ChallengeEndCause.TIMER_HIT_ZERO);
+    ChallengeAPI.endChallenge(ChallengeEndCause.TIMER_HIT_ZERO, null, ChallengeEndEvent.Source.TIMER);
   }
 
   public void resume() {
+    resume(true);
+  }
+
+  public void resume(boolean playInGameEffects) {
     onGlobal(() -> {
       if (!paused) return;
       paused = false;
@@ -205,9 +239,11 @@ public final class ChallengeTimer {
       updateActionbar();
       updatePauseRules();
 
-      MessageKey.of("timer.messages.started").broadcast(Prefix.TIMER);
       Challenges.getInstance().getScheduler().fireTimerStatusChange();
-      Challenges.getInstance().getTitleManager().sendTimerStatusTitle(MessageKey.of("title.timer-started"));
+      if (playInGameEffects) {
+        MessageKey.of("timer.messages.started").broadcast(Prefix.TIMER);
+        Challenges.getInstance().getTitleManager().sendTimerStatusTitle(MessageKey.of("title.timer-started"));
+      }
       Challenges.getInstance().getServerManager().setNotFresh();
       Challenges.getInstance().getAutoResetManager().handleTimerStart();
 
@@ -219,6 +255,7 @@ public final class ChallengeTimer {
         player.setGameMode(GameMode.SURVIVAL);
       });
 
+      if (!playInGameEffects) return;
       IGoal currentGoal = Challenges.getInstance().getChallengeManager().getCurrentGoal();
       if (currentGoal != null && specificStartSounds) {
         currentGoal.getStartSound().broadcast();
@@ -265,12 +302,34 @@ public final class ChallengeTimer {
   }
 
   @NotNull
-  private MessageKey getCurrentActionbarMessage() {
-    // TODO save references?
-    if (countdownRunning) return MessageKey.of("timer.bar.countdown");
-    if (paused) return MessageKey.of("timer.bar.paused");
-    if (countingUp) return MessageKey.of("timer.bar.up");
-    return MessageKey.of("timer.bar.down");
+  private Component renderActionbar(@NotNull Locale locale, @NotNull TimerStyle style, float phase) {
+    String state, content;
+    if (countdownRunning) {
+      state = "countdown";
+      content = MessageKey.of("timer.style.countdown").localizeWithPrimitiveArgsAsSingleLine(locale, getOrCompileFormat(locale, style).format(countdown));
+    } else if (paused) {
+      state = "paused";
+      content = MessageKey.of("timer.style.paused").localizeRawValueAsSingleLine(locale);
+    } else {
+      state = countingUp ? "up" : "down";
+      content = getOrCompileFormat(locale, style).format(time);
+    }
+
+    String gradient = style.colors() != null && !paused ? style.colors() : colors.get(state);
+    String label = style.label() ? MessageKey.of("timer.style.label").localizeRawValueAsSingleLine(locale) : null;
+    Component bar = ComponentFormatter.MINI_MESSAGE.deserialize(TimerStyle.gradient(gradient, phase, label, content));
+    return style.dots() ? MessageKey.of("timer.style.dots").asComponent(locale, bar) : bar;
+  }
+
+  private record Rendering(@NotNull Locale locale, @NotNull TimerStyle style) {
+  }
+
+  private void sendActionbar(@NotNull Collection<? extends Player> targets, float phase) {
+    Map<Rendering, Component> rendered = new HashMap<>();
+    for (Player target : targets) {
+      Rendering rendering = new Rendering(TranslationManager.getLocaleOf(target), styles.apply(target));
+      target.sendActionBar(rendered.computeIfAbsent(rendering, key -> renderActionbar(key.locale(), key.style(), phase)));
+    }
   }
 
   public synchronized void loadSession() {
@@ -373,11 +432,6 @@ public final class ChallengeTimer {
   @NotNull
   public LocalizableMessage getFormattedTime() {
     return getFormattedTimeFor(time);
-  }
-
-  @NotNull
-  public LocalizableMessage getFormattedDisplayTime() {
-    return getFormattedTimeFor(paused ? countdown : time);
   }
 
   @NotNull
@@ -497,7 +551,7 @@ public final class ChallengeTimer {
     @ScheduledTask(ticks = 20, timerPolicy = TimerPolicy.ALWAYS, playerPolicy = PlayerCountPolicy.ALWAYS, worldPolicy = ExtraWorldPolicy.ALWAYS)
     public void updateTimerActionbar() {
       if (shouldNotSendActionbarOrSendEmpty()) return;
-      getCurrentActionbarMessage().broadcastActionBar(getFormattedDisplayTime(), 0); // default phase to 0 if present
+      sendActionbar(Challenges.getInstance().getPlayerManager().getAudience(), 0);
     }
 
   }
@@ -519,8 +573,6 @@ public final class ChallengeTimer {
       currentGradientTickProgress = gradientDirection.incrementProgress(currentGradientTickProgress, maxGradientTickProgress);
 
       float phase = (float) currentGradientTickProgress / gradientDuration - 1; // [-1; 1]
-      MessageKey message = getCurrentActionbarMessage();
-      LocalizableMessage time = getFormattedDisplayTime();
       long currentTick = getTick();
 
       List<Player> full = new ArrayList<>();
@@ -529,9 +581,9 @@ public final class ChallengeTimer {
         (Challenges.getInstance().getPlayerManager().isActionBarReduced(player) ? reduced : full).add(player);
       }
 
-      message.broadcastActionBar(full, time, phase);
+      sendActionbar(full, phase);
       if (isDue(true, currentTick)) {
-        message.broadcastActionBar(reduced, time, 0);
+        sendActionbar(reduced, 0);
       }
     }
 

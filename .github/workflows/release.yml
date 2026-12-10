@@ -1,0 +1,149 @@
+# Merging a release/<version> pull request into main publishes that version: a GitHub release with the jar and the
+# pull request's description as its notes, then the same jar and notes on Modrinth and Hangar.
+# Run it by hand with a version to retry the uploads of an existing GitHub release.
+
+name: release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: version whose GitHub release is uploaded again, e.g. 3.2.0
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      release: ${{ steps.plan.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$VERSION" ]; then
+            printf 'version=%s\nrelease=true\n' "$VERSION" >> "$GITHUB_OUTPUT"
+          else
+            python3 .github/release/publish.py plan "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.release == 'true' && inputs.version == ''
+        with:
+          name: release-notes
+          path: release-notes.md
+
+  # Only release runs reach this group, so an ordinary push to main never displaces a waiting release
+  github:
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'corretto'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: build
+        run: |
+          chmod +x gradlew
+          ./gradlew build
+          mkdir -p dist
+          cp plugin/build/libs/Challenges.jar "dist/Challenges-$VERSION.jar"
+      - uses: actions/download-artifact@v4
+        if: inputs.version == ''
+        with:
+          name: release-notes
+      - name: create the GitHub release
+        if: inputs.version == ''
+        run: |
+          if gh release view "$VERSION" > /dev/null 2>&1; then
+            echo "GitHub release $VERSION exists already"
+          else
+            gh release create "$VERSION" "dist/Challenges-$VERSION.jar" --target "$GITHUB_SHA" \
+              --title "Challenges $VERSION" --notes-file release-notes.md
+          fi
+      - name: delete the release branch
+        if: inputs.version == ''
+        run: gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/release/$VERSION" || true
+      - name: release assets
+        run: |
+          rm -f dist/*.jar
+          gh release download "$VERSION" --pattern 'Challenges-*.jar' --dir dist
+          gh release view "$VERSION" --json body -q .body > dist/release-notes.md
+      - name: thank the contributors it ships
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/release/publish.py close-contributions dist/release-notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+  # One upload per job, after the GitHub release exists: a re-run uploads only what is still missing
+  modrinth:
+    needs: [plan, github]
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: python3 .github/release/publish.py modrinth "$VERSION" "dist/Challenges-$VERSION.jar" dist/release-notes.md
+
+  hangar:
+    needs: [plan, github]
+    runs-on: ubuntu-24.04
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - env:
+          HANGAR_API_KEY: ${{ secrets.HANGAR_API_KEY }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: python3 .github/release/publish.py hangar "$VERSION" "dist/Challenges-$VERSION.jar" dist/release-notes.md
+
+  spigot:
+    needs: [plan, github]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.version || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: python3 .github/release/publish.py spigot "$VERSION" dist/release-notes.md >> "$GITHUB_STEP_SUMMARY"

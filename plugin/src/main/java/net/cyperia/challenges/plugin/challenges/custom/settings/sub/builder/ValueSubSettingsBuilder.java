@@ -37,8 +37,8 @@ public class ValueSubSettingsBuilder extends GeneratorSubSettingsBuilder {
   }
 
   @Override
-  public AbstractMenuGenerator getGenerator(Player player, IParentCustomGenerator parentGenerator, LocalizableMessage title) {
-    return new SubSettingValueMenuGenerator(parentGenerator, new LinkedHashMap<>(getDefaultSettings()), title);
+  public AbstractMenuGenerator getGenerator(Player player, IParentCustomGenerator parentGenerator, LocalizableMessage title, LocalizableMessage subtitle) {
+    return new SubSettingValueMenuGenerator(parentGenerator, new LinkedHashMap<>(getDefaultSettings()), title, subtitle);
   }
 
   @NotNull

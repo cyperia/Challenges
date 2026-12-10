@@ -185,6 +185,13 @@
       "updated": "3.0"
     },
     {
+      "id": "nopausedcollision",
+      "key": "no-paused-collision",
+      "category": "misc_settings",
+      "icon": "LEAD",
+      "class": "setting.NoPausedCollisionSetting"
+    },
+    {
       "id": "keepinventory",
       "key": "keep-inventory",
       "category": "misc_settings",
@@ -213,6 +220,14 @@
       "class": "setting.MobGriefingSetting"
     },
     {
+      "id": "nolavanearplayers",
+      "key": "no-lava-near-players",
+      "category": "misc_settings",
+      "icon": "LAVA_BUCKET",
+      "class": "setting.NoLavaNearPlayersSetting",
+      "since": "3.2"
+    },
+    {
       "id": "soup",
       "key": "soup",
       "category": "misc_settings",
@@ -233,15 +248,6 @@
       "category": "misc_settings",
       "icon": "FEATHER",
       "class": "setting.NoHitDelaySetting"
-    },
-    {
-      "id": "hardcorehearts",
-      "key": "hardcore-hearts",
-      "category": "misc_settings",
-      "icon": "RED_CANDLE",
-      "class": "setting.HardcoreHeartsSetting",
-      "requires": "ProtocolLib",
-      "since": "3.0"
     },
     {
       "id": "playerglow",
@@ -900,9 +906,19 @@
       "class": "challenge.effect.InfectionChallenge"
     },
     {
+      "id": "blockmobdrops",
+      "featured": true,
+      "key": "block-mob-drops",
+      "category": "xxl",
+      "icon": "SPAWNER",
+      "class": "challenge.world.BlockMobDropsChallenge",
+      "excludeFromRandom": true,
+      "beta": true
+    },
+    {
       "id": "levelborder",
       "key": "level-border",
-      "category": "world",
+      "category": "xxl",
       "icon": "ENCHANTING_TABLE",
       "class": "challenge.world.LevelBorderChallenge",
       "pairing": {
@@ -916,7 +932,7 @@
       "id": "levelblock",
       "featured": true,
       "key": "level-block",
-      "category": "world",
+      "category": "xxl",
       "icon": "EXPERIENCE_BOTTLE",
       "class": "challenge.world.LevelBlockChallenge",
       "excludeFromRandom": true,
@@ -926,7 +942,7 @@
       "id": "damageborder",
       "featured": true,
       "key": "damage-border",
-      "category": "world",
+      "category": "xxl",
       "icon": "MAGENTA_GLAZED_TERRACOTTA",
       "class": "challenge.world.DamageBorderChallenge",
       "pairing": {
@@ -982,7 +998,7 @@
       "category": "world",
       "icon": "SPONGE",
       "class": "challenge.world.NoWaterChallenge",
-      "beta": true
+      "since": "3.2"
     },
     {
       "id": "chunkdeconstruction",
@@ -1140,7 +1156,7 @@
       "icon": "OBSIDIAN",
       "class": "challenge.world.ObsidianWorldChallenge",
       "excludeFromRandom": true,
-      "beta": true
+      "since": "3.2"
     },
     {
       "id": "lineworld",
@@ -1163,12 +1179,41 @@
       "beta": true
     },
     {
+      "id": "chunkheights",
+      "key": "chunk-heights",
+      "category": "world_generator",
+      "icon": "STONE_BRICK_STAIRS",
+      "class": "challenge.world.ChunkHeightsWorldChallenge",
+      "excludeFromRandom": true,
+      "beta": true,
+      "since": "3.2"
+    },
+    {
+      "id": "chain",
+      "key": "chain",
+      "category": "movement",
+      "icon": "LEAD",
+      "class": "challenge.movement.ChainChallenge",
+      "excludeFromRandom": true,
+      "beta": true,
+      "since": "3.2"
+    },
+    {
       "id": "loop",
       "key": "loop",
       "category": "world",
       "icon": "LEAD",
       "class": "challenge.world.LoopChallenge",
       "since": "2.0.2"
+    },
+    {
+      "id": "netherstart",
+      "key": "nether-start",
+      "category": "world",
+      "icon": "NETHERRACK",
+      "class": "challenge.world.NetherStartChallenge",
+      "excludeFromRandom": true,
+      "since": "3.2"
     },
     {
       "id": "permanentitem",
@@ -1297,7 +1342,7 @@
     {
       "id": "levelteleport",
       "key": "level-teleport",
-      "category": "movement",
+      "category": "xxl",
       "icon": "ENDER_PEARL",
       "class": "challenge.movement.LevelTeleportChallenge",
       "since": "3.1"
@@ -1746,6 +1791,16 @@
       "icon": "ELYTRA",
       "class": "goal.FindElytraGoal",
       "since": "2.1.1"
+    },
+    {
+      "id": "reachoverworld",
+      "key": "reach-overworld",
+      "category": "misc_goal",
+      "icon": "END_STONE",
+      "class": "goal.ReachOverworldGoal",
+      "excludeFromRandom": true,
+      "since": "3.2",
+      "beta": true
     },
     {
       "id": "findsnifferegg",

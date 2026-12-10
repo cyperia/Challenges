@@ -45,4 +45,6 @@ permissions:
     default: true
   challenges.command.guess:
     default: true
+  challenges.command.blocks:
+    default: true
 canvas-supported: true
